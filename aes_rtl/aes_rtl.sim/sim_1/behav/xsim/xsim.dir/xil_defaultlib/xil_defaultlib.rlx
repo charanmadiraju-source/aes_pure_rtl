@@ -1,0 +1,23 @@
+0.6
+2018.2
+Jun 14 2018
+20:41:02
+D:/AES final 2/aes_pure_rtl/aes_rtl/aes_rtl.sim/sim_1/behav/xsim/glbl.v,1529022455,verilog,,,,glbl,,,,,,,,
+D:/AES final 2/aes_pure_rtl/rtl/aes_axi4lite_wrapper.v,1775165550,verilog,,D:/AES final 2/aes_pure_rtl/rtl/aes_core.v,,aes_axi4lite_wrapper,,,,,,,,
+D:/AES final 2/aes_pure_rtl/rtl/aes_core.v,1775027184,verilog,,D:/AES final 2/aes_pure_rtl/rtl/aes_dec_round.v,,aes_core,,,,,,,,
+D:/AES final 2/aes_pure_rtl/rtl/aes_dec_round.v,1775027117,verilog,,D:/AES final 2/aes_pure_rtl/rtl/aes_enc_round.v,,aes_dec_round,,,,,,,,
+D:/AES final 2/aes_pure_rtl/rtl/aes_enc_round.v,1775027107,verilog,,D:/AES final 2/aes_pure_rtl/rtl/aes_inv_mixcol.v,,aes_enc_round,,,,,,,,
+D:/AES final 2/aes_pure_rtl/rtl/aes_inv_mixcol.v,1775026773,verilog,,D:/AES final 2/aes_pure_rtl/rtl/aes_inv_sbox.v,,aes_inv_mixcol,,,,,,,,
+D:/AES final 2/aes_pure_rtl/rtl/aes_inv_sbox.v,1775026756,verilog,,D:/AES final 2/aes_pure_rtl/rtl/aes_key_expand.v,,aes_inv_sbox,,,,,,,,
+D:/AES final 2/aes_pure_rtl/rtl/aes_key_expand.v,1775027080,verilog,,D:/AES final 2/aes_pure_rtl/rtl/aes_mixcol.v,,aes_key_expand,,,,,,,,
+D:/AES final 2/aes_pure_rtl/rtl/aes_mixcol.v,1775026771,verilog,,D:/AES final 2/aes_pure_rtl/rtl/aes_sbox.v,,aes_mixcol,,,,,,,,
+D:/AES final 2/aes_pure_rtl/rtl/aes_sbox.v,1775026745,verilog,,D:/AES final 2/aes_pure_rtl/rtl/axi_intercon.v,,aes_sbox,,,,,,,,
+D:/AES final 2/aes_pure_rtl/rtl/axi_intercon.v,1775162115,verilog,,D:/AES final 2/aes_pure_rtl/rtl/bram_mem.v,,axi_intercon,,,,,,,,
+D:/AES final 2/aes_pure_rtl/rtl/bram_mem.v,1775064912,verilog,,D:/AES final 2/aes_pure_rtl/rtl/picorv32.v,,bram_mem,,,,,,,,
+D:/AES final 2/aes_pure_rtl/rtl/picorv32.v,1775064879,verilog,,D:/AES final 2/aes_pure_rtl/rtl/reset_controller.v,,picorv32;picorv32_axi;picorv32_axi_adapter;picorv32_pcpi_div;picorv32_pcpi_fast_mul;picorv32_pcpi_mul;picorv32_regs;picorv32_wb,,,,,,,,
+D:/AES final 2/aes_pure_rtl/rtl/reset_controller.v,1775064964,verilog,,D:/AES final 2/aes_pure_rtl/rtl/soc_top.v,,reset_controller,,,,,,,,
+D:/AES final 2/aes_pure_rtl/rtl/soc_top.v,1775192173,verilog,,D:/AES final 2/aes_pure_rtl/rtl/uart_axi4lite_wrapper.v,,soc_top,,,,,,,,
+D:/AES final 2/aes_pure_rtl/rtl/uart_axi4lite_wrapper.v,1775192596,verilog,,D:/AES final 2/aes_pure_rtl/rtl/uart_rx.v,,uart_axi4lite_wrapper,,,,,,,,
+D:/AES final 2/aes_pure_rtl/rtl/uart_rx.v,1775192109,verilog,,D:/AES final 2/aes_pure_rtl/rtl/uart_tx.v,,uart_rx,,,,,,,,
+D:/AES final 2/aes_pure_rtl/rtl/uart_tx.v,1775154282,verilog,,D:/AES final 2/aes_pure_rtl/sim/tb_soc_top.v,,uart_tx,,,,,,,,
+D:/AES final 2/aes_pure_rtl/sim/tb_soc_top.v,1775208891,verilog,,,,tb_soc_top,,,,,,,,

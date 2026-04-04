@@ -1,0 +1,1111 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  11pt,
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  colorlinks=true,
+  linkcolor={Maroon},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\hypertarget{hardware-accelerated-aes-128-soc-on-pynq-z2}{%
+\section{Hardware-Accelerated AES-128 SoC on
+PYNQ-Z2}\label{hardware-accelerated-aes-128-soc-on-pynq-z2}}
+
+\hypertarget{final-project-report}{%
+\subsection{Final Project Report}\label{final-project-report}}
+
+\textbf{Project Type:} Custom RTL FPGA SoC\\
+\textbf{Target Board:} PYNQ-Z2 (XC7Z020-1CLG400C)\\
+\textbf{Processor:} PicoRV32 (RV32IMC)\\
+\textbf{Crypto Engine:} Custom AES-128 hardware accelerator\\
+\textbf{Bus:} AXI4-Lite (custom interconnect)
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{abstract}{%
+\subsection{1. Abstract}\label{abstract}}
+
+In this project, we built a complete FPGA-based system-on-chip that
+performs AES-128 encryption and decryption in hardware while using a
+RISC-V softcore processor for control and interaction. The design is
+fully RTL-based (no block design flow), and all major components were
+manually integrated: clocking, reset, CPU, memories, AXI interconnect,
+UART peripheral, and AES accelerator.
+
+The system runs on a PYNQ-Z2 board. A host PC communicates over UART at
+115200 baud. Users can type plaintext in a terminal, and the firmware
+sends it to the hardware AES block, receives ciphertext, and prints
+readable output. We also implemented built-in NIST/FIPS test vectors to
+verify correctness directly on hardware.
+
+The final design meets timing at 50 MHz and uses a modest portion of
+FPGA resources, leaving significant room for future expansion.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{motivation-and-goals}{%
+\subsection{2. Motivation and Goals}\label{motivation-and-goals}}
+
+We started with a practical question: if encryption is needed repeatedly
+in an embedded system, should it stay in software or move to hardware?
+Software AES is easy to modify, but it can consume a large share of CPU
+cycles. Our goal was to offload AES into dedicated logic and keep
+software focused on data movement and user interaction.
+
+\hypertarget{design-goals}{%
+\subsubsection{Design Goals}\label{design-goals}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Build a complete SoC using hand-integrated RTL modules (no IP
+  Integrator block design).
+\item
+  Integrate PicoRV32 with memory, UART, and AES over AXI4-Lite.
+\item
+  Validate AES behavior against standard test vectors.
+\item
+  Keep interaction simple through serial terminal I/O. \#
+  Hardware-Accelerated AES-128 SoC on PYNQ-Z2 \#\# Final Project Report
+\end{enumerate}
+
+\textbf{Project Type:} Custom RTL FPGA SoC\\
+\textbf{Target Board:} PYNQ-Z2 (XC7Z020-1CLG400C)\\
+\textbf{Processor:} PicoRV32 (RV32IMC)\\
+\textbf{Crypto Engine:} Custom AES-128 hardware accelerator\\
+\textbf{Bus:} AXI4-Lite (custom interconnect)
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{abstract-1}{%
+\subsection{1. Abstract}\label{abstract-1}}
+
+In this project, we built a complete FPGA-based system-on-chip that
+performs AES-128 encryption and decryption in hardware while using a
+RISC-V softcore processor for control and interaction. The design is
+fully RTL-based (no block design flow), and all major components were
+manually integrated: clocking, reset, CPU, memories, AXI interconnect,
+UART peripheral, and AES accelerator.
+
+The system runs on a PYNQ-Z2 board. A host PC communicates over UART at
+115200 baud. Users can type plaintext in a terminal, and the firmware
+sends it to the hardware AES block, receives ciphertext, and prints
+readable output. We also implemented built-in NIST/FIPS test vectors to
+verify correctness directly on hardware.
+
+The final design meets timing at 50 MHz and uses a modest portion of
+FPGA resources, leaving significant room for future expansion.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{motivation-and-goals-1}{%
+\subsection{2. Motivation and Goals}\label{motivation-and-goals-1}}
+
+We started with a practical question: if encryption is needed repeatedly
+in an embedded system, should it stay in software or move to hardware?
+Software AES is easy to modify, but it can consume a large share of CPU
+cycles. Our goal was to offload AES into dedicated logic and keep
+software focused on data movement and user interaction.
+
+\hypertarget{design-goals-1}{%
+\subsubsection{Design Goals}\label{design-goals-1}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Build a complete SoC using hand-integrated RTL modules (no IP
+  Integrator block design).
+\item
+  Integrate PicoRV32 with memory, UART, and AES over AXI4-Lite.
+\item
+  Validate AES behavior against standard test vectors.
+\item
+  Keep interaction simple through serial terminal I/O.
+\item
+  Achieve stable synthesis/implementation on PYNQ-Z2 with clean timing.
+\end{enumerate}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{system-architecture}{%
+\subsection{3. System Architecture}\label{system-architecture}}
+
+\hypertarget{top-level-organization}{%
+\subsubsection{3.1 Top-Level
+Organization}\label{top-level-organization}}
+
+The design follows a modular RTL structure. The \texttt{soc\_top.v}
+module instantiates the PicoRV32 processor, dual BRAM memories, and the
+custom AXI interconnect.
+
+\textbf{Figure 1: Vivado Project Sources showing soc\_top hierarchy}
+\includegraphics{./screenshots/Screenshot_2026-04-04_092514.png}
+
+The top module also handles clock frequency conversion (125 MHz to 50
+MHz) and synchronized reset distribution.
+
+\textbf{Figure 2: SoC Elaborated Schematic (High-Level view)}
+\includegraphics{./screenshots/Screenshot_2026-04-03_142754.png}
+
+\hypertarget{memory-map}{%
+\subsubsection{3.2 Memory Map}\label{memory-map}}
+
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Region & Base Address & Function \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+IMEM & \texttt{0x0000\_0000} & Firmware instruction storage (BRAM) \\
+DMEM & \texttt{0x1000\_0000} & Data memory for variables/stack \\
+AES & \texttt{0x2000\_0000} & AES control, key, input, output
+registers \\
+UART/GPIO & \texttt{0x3000\_0000} & UART TX/RX and button status \\
+\end{longtable}
+
+\hypertarget{io-mapping-pynq-z2}{%
+\subsubsection{3.3 I/O Mapping (PYNQ-Z2)}\label{io-mapping-pynq-z2}}
+
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Signal & Pin & Purpose \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{clk\_125} & H16 & Board oscillator input \\
+\texttt{rst\_n} & M20 & Global reset switch \\
+\texttt{uart\_tx} & V10 & UART output to host \\
+\texttt{uart\_rx} & W10 & UART input from host \\
+\texttt{led{[}0{]}} & R14 & CPU status indicator \\
+\texttt{led{[}1{]}} & P14 & UART activity indicator \\
+\texttt{led{[}2{]}} & N16 & AES activity indicator \\
+\texttt{btn{[}0..3{]}} & D19/D20/L20/L19 & User buttons \\
+\end{longtable}
+
+\hypertarget{interconnect-decode-and-axi-routing}{%
+\subsubsection{3.4 Interconnect Decode and AXI
+Routing}\label{interconnect-decode-and-axi-routing}}
+
+The AXI interconnect uses address bits \texttt{{[}29:28{]}} to select
+one of four targets:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \texttt{00}: IMEM
+\item
+  \texttt{01}: DMEM
+\item
+  \texttt{10}: AES wrapper
+\item
+  \texttt{11}: UART wrapper
+\end{enumerate}
+
+\textbf{Figure 3: Gate-Level Elaborated Schematic of AXI Interconnect
+Routing}
+\includegraphics{./screenshots/Screenshot_2026-04-03_142726.png}
+
+Write address (\texttt{AW}) and write data (\texttt{W}) channels are
+routed using direct decode, while read-response (\texttt{R}) and
+write-response (\texttt{B}) channels return through registered target
+trackers (\texttt{read\_target}, \texttt{write\_target}). This avoids
+combinational feedback loops and keeps timing closure straightforward at
+50 MHz.
+
+For this single-master system (PicoRV32 only), the logic is
+intentionally lightweight and deterministic.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{hardware-implementation}{%
+\subsection{4. Hardware Implementation}\label{hardware-implementation}}
+
+\hypertarget{clocking-and-reset}{%
+\subsubsection{4.1 Clocking and Reset}\label{clocking-and-reset}}
+
+The board provides 125 MHz. We convert it to 50 MHz using MMCM settings
+in the top-level RTL. Reset release is synchronized and gated with MMCM
+lock to avoid false startup behavior.
+
+A small but important detail: once lock is achieved, lock status is
+latched to avoid brief lock glitches resetting the CPU unexpectedly.
+
+\hypertarget{picorv32-axi-integration}{%
+\subsubsection{4.2 PicoRV32 + AXI
+Integration}\label{picorv32-axi-integration}}
+
+PicoRV32 is configured as AXI master and drives all memory/peripheral
+accesses. We enabled RV32IMC-related features needed by the firmware,
+while keeping interrupt logic disabled for simplicity.
+
+The custom AXI interconnect performs straightforward address decoding
+and routes transactions to the four slave targets listed in the memory
+map.
+
+\hypertarget{aes-128-core}{%
+\subsubsection{4.3 AES-128 Core}\label{aes-128-core}}
+
+The AES engine is iterative:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  128-bit key and 128-bit input are loaded through AXI registers.
+\item
+  Hardware runs key expansion and round transformations.
+\item
+  Status bit indicates completion.
+\item
+  128-bit output is read back.
+\end{enumerate}
+
+This is a good area/performance compromise. We did not pipeline for
+maximum throughput; instead we kept control simpler and resource usage
+lower.
+
+\hypertarget{aes-128-cryptographic-mechanics}{%
+\paragraph{4.3.1 AES-128 Cryptographic
+Mechanics}\label{aes-128-cryptographic-mechanics}}
+
+AES-128 operates on a 128-bit block (16 bytes) and a 128-bit key.
+Internally, the 16 bytes are arranged into a 4x4 grid called the
+\textbf{State}. To achieve extremely high security (specifically, the
+cryptographic properties of \emph{confusion} and \emph{diffusion}), AES
+repeatedly scrambles this 4x4 State grid through 10 iterative rounds.
+
+Each of the core iterative rounds consisting of four distinct,
+mathematically heavy transformations:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \textbf{SubBytes (Non-linear Confusion):} Every single byte in the
+  State grid is replaced with a different byte using a lookup table
+  called an S-Box. Mathematically, this is calculating the
+  multiplicative inverse in the Galois Field \texttt{GF(2\^{}8)}
+  followed by an affine transformation. In hardware, we implemented this
+  using a highly optimized combinational logic lookup table. This is the
+  only non-linear part of AES, making it impossible for attackers to
+  express the cipher as a simple system of linear equations.
+\item
+  \textbf{ShiftRows (Row Diffusion):} The bytes in the 4x4 grid are
+  shifted to the left. The first row doesn't shift, the second row
+  shifts by 1, the third by 2, and the fourth by 3. This violently
+  breaks up vertical columns of data, guaranteeing that the bytes from a
+  single column are perfectly scattered across four entirely different
+  columns for the next step.
+\item
+  \textbf{MixColumns (Column Diffusion):} This is the most
+  computationally intensive step in hardware. Every column of 4 bytes is
+  mathematically multiplied against a fixed polynomial matrix in
+  \texttt{GF(2\^{}8)}. If an attacker changes even a \emph{single bit}
+  of the input, the MixColumns multiplication ensures that all 4 bytes
+  heavily affect each other, completely cascading the bit-flip across
+  the entire 128-bit state within just 2 rounds.
+\item
+  \textbf{AddRoundKey (Key Mixing):} The 128-bit State is simply XORed
+  against the 128-bit ``Round Key''. The Round Keys are uniquely
+  generated from the user's initial master key using a process called
+  \textbf{Key Expansion}, guaranteeing that every single round uses
+  completely unique material to disguise the data.
+\end{enumerate}
+
+\textbf{The Total Hardware Flow:} * \textbf{Initial Round (Round 0):}
+\texttt{AddRoundKey} (using the master key). * \textbf{Rounds 1 to 9:}
+\texttt{SubBytes\ -\textgreater{}\ ShiftRows\ -\textgreater{}\ MixColumns\ -\textgreater{}\ AddRoundKey}.
+* \textbf{Round 10 (Final):}
+\texttt{SubBytes\ -\textgreater{}\ ShiftRows\ -\textgreater{}\ AddRoundKey}
+(MixColumns is intentionally omitted to make hardware decryption
+slightly more symmetrical). * \textbf{Output:} The fully encrypted
+128-bit ciphertext.
+
+Decryption uses the exact mathematical inverse of these transforms
+combined with the Round Keys injected in reverse order.
+
+\hypertarget{symmetric-decryption-the-inverse-path}{%
+\paragraph{4.3.2 Symmetric Decryption: The Inverse
+Path}\label{symmetric-decryption-the-inverse-path}}
+
+Because AES is a symmetric block cipher, the same fundamental
+architecture is used for decryption, but the mathematical operations are
+performed in reverse order using inverse transformations.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \textbf{Inverse SubBytes (InvSubBytes):} This uses an \textbf{Inverse
+  S-Box} table. While the encryption S-Box is based on the function
+  \(f(x)\), the decryption S-Box is based on \(f^{-1}(x)\). It undoes
+  the non-linear substitution by mapping the scrambled bytes back to
+  their original values.
+\item
+  \textbf{Inverse ShiftRows (InvShiftRows):} Where encryption shifted
+  rows to the left, decryption shifts them to the \textbf{right}. This
+  physically moves the bytes back to their original column positions
+  within the 4x4 State grid.
+\item
+  \textbf{Inverse MixColumns (InvMixColumns):} This is the most complex
+  inverse operation. It involves multiplying the State columns by a
+  different, more complex polynomial matrix in \(GF(2^8)\). This
+  mathematically ``un-mixes'' the columns that were blended during
+  encryption.
+\item
+  \textbf{AddRoundKey (The Self-Inverse):} The XOR operation is uniquely
+  its own inverse (\(A \oplus B \oplus B = A\)). Therefore, the hardware
+  logic for AddRoundKey remains identical for both encryption and
+  decryption.
+\end{enumerate}
+
+\textbf{The Decryption Key Schedule:} The most critical difference in
+the decryption hardware flow is the \textbf{Key Schedule}. While
+encryption starts with Round Key 0 and ends with Round Key 10,
+decryption must apply the keys in \textbf{perfect reverse order}
+(starting with \(K_{10}\) and ending with \(K_0\)). Our hardware handles
+this by buffering the expanded key material and feeding it to the core
+in the required sequence.
+
+\hypertarget{worked-example-fips-197-appendix-b}{%
+\paragraph{4.3.3 Worked Example (FIPS-197 Appendix
+B)}\label{worked-example-fips-197-appendix-b}}
+
+To prove hardware correctness, our firmware natively tests against the
+standardized FIPS-197 test vectors. Below is a detailed mathematical
+trace of how our hardware pipeline processes the very first round of the
+test vector.
+
+\textbf{Inputs:} * \textbf{Key:}
+\texttt{2b\ 7e\ 15\ 16\ 28\ ae\ d2\ a6\ ab\ f7\ 15\ 88\ 09\ cf\ 4f\ 3c}
+* \textbf{Plaintext:}
+\texttt{32\ 43\ f6\ a8\ 88\ 5a\ 30\ 8d\ 31\ 31\ 98\ a2\ e0\ 37\ 07\ 34}
+
+\textbf{Initial Round (AddRoundKey):} The hardware loads the 16 bytes
+column-by-column into the 4x4 State grid and performs an immediate XOR
+against the Master Key (Round Key 0). * Column 0:
+\texttt{32\ 43\ f6\ a8} XOR \texttt{2b\ 7e\ 15\ 16} =
+\texttt{19\ 3d\ e3\ be} * State Grid Output:
+\texttt{text\ \ \ \ \ 19\ a0\ 9a\ e9\ \ \ \ \ 3d\ f4\ c6\ f8\ \ \ \ \ e3\ e2\ 8d\ 48\ \ \ \ \ be\ 2b\ 2a\ 08}
+
+\textbf{Round 1 - SubBytes:} Every byte is routed through the hardware
+S-Box lookup table. For example, \texttt{0x19} becomes \texttt{0xd4},
+and \texttt{0x3d} becomes \texttt{0x27}. * State Grid Output:
+\texttt{text\ \ \ \ \ d4\ e0\ b8\ 1e\ \ \ \ \ 27\ bf\ b4\ 41\ \ \ \ \ 11\ 98\ 5d\ 52\ \ \ \ \ ae\ f1\ e5\ 30}
+
+\textbf{Round 1 - ShiftRows:} The hardware physically shifts the rows to
+diffuse the data. Row 0 shifts by 0, Row 1 shifts by 1, Row 2 shifts by
+2, and Row 3 shifts by 3. * State Grid Output:
+\texttt{text\ \ \ \ \ d4\ e0\ b8\ 1e\ \ \ \ \ bf\ b4\ 41\ 27\ \ \ \ \ 5d\ 52\ 11\ 98\ \ \ \ \ 30\ ae\ f1\ e5}
+
+\textbf{Round 1 - MixColumns:} The hardware performs Galois Field
+\texttt{GF(2\^{}8)} polynomial matrix multiplication on every column.
+This perfectly cascades the bytes within their respective columns. *
+State Grid Output:
+\texttt{text\ \ \ \ \ 04\ 66\ 81\ e5\ \ \ \ \ e0\ cb\ 19\ 9a\ \ \ \ \ 48\ f8\ d3\ 7a\ \ \ \ \ 28\ 06\ 26\ 4c}
+
+\textbf{Round 1 - AddRoundKey:} Finally, the hardware XORs this
+completely scrambled state against Round Key 1 (which was generated by
+the Key Expansion module: \texttt{a0\ 88\ 23\ 2a...}). * State Grid
+Output:
+\texttt{text\ \ \ \ \ a4\ 9c\ 7f\ f2\ \ \ \ \ 68\ 9f\ 35\ 2b\ \ \ \ \ 6b\ 5b\ ea\ 43\ \ \ \ \ c7\ 6b\ 50\ 49}
+
+This exact sequence repeats iteratively for 9 more rounds in the
+hardware (\texttt{MixColumns} is omitted in Round 10). After exactly 10
+cycles of extreme obfuscation, the final ciphertext is latched out onto
+the AXI bus:
+
+\textbf{Expected Final Ciphertext:}
+\texttt{3925841d02dc09fbdc118597196a0b32}
+
+Our hardware mathematically verifies this expected result on the
+physical silicon, guaranteeing its compliance as an accelerated
+cryptographic boundary.
+
+\hypertarget{uart-peripheral-and-firmware-interface}{%
+\subsubsection{4.4 UART Peripheral and Firmware
+Interface}\label{uart-peripheral-and-firmware-interface}}
+
+UART is memory-mapped, and firmware uses three addresses:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  TX register (\texttt{0x3000\_0000}) to transmit characters.
+\item
+  Button register (\texttt{0x3000\_0004}) to detect push buttons.
+\item
+  RX register (\texttt{0x3000\_0008}) for non-blocking receive.
+\end{enumerate}
+
+This made bring-up much easier because everything could be inspected
+through simple register reads/writes.
+
+\hypertarget{aes-axi-register-map-0x2000_0000-base}{%
+\subsubsection{4.5 AES AXI Register Map (0x2000\_0000
+base)}\label{aes-axi-register-map-0x2000_0000-base}}
+
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Offset & Name & Access & Description \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{0x00} & \texttt{CTRL} & W & bit0=\texttt{start},
+bit1=\texttt{encrypt} (1=enc, 0=dec) \\
+\texttt{0x04} & \texttt{STATUS} & R & bit0=\texttt{done} \\
+\texttt{0x08} & \texttt{KEY0} & W & key{[}127:96{]} \\
+\texttt{0x0C} & \texttt{KEY1} & W & key{[}95:64{]} \\
+\texttt{0x10} & \texttt{KEY2} & W & key{[}63:32{]} \\
+\texttt{0x14} & \texttt{KEY3} & W & key{[}31:0{]} \\
+\texttt{0x18} & \texttt{DIN0} & W & data\_in{[}127:96{]} \\
+\texttt{0x1C} & \texttt{DIN1} & W & data\_in{[}95:64{]} \\
+\texttt{0x20} & \texttt{DIN2} & W & data\_in{[}63:32{]} \\
+\texttt{0x24} & \texttt{DIN3} & W & data\_in{[}31:0{]} \\
+\texttt{0x28} & \texttt{DOUT0} & R & data\_out{[}127:96{]} \\
+\texttt{0x2C} & \texttt{DOUT1} & R & data\_out{[}95:64{]} \\
+\texttt{0x30} & \texttt{DOUT2} & R & data\_out{[}63:32{]} \\
+\texttt{0x34} & \texttt{DOUT3} & R & data\_out{[}31:0{]} \\
+\end{longtable}
+
+\hypertarget{uart-axi-register-map-0x3000_0000-base}{%
+\subsubsection{4.6 UART AXI Register Map (0x3000\_0000
+base)}\label{uart-axi-register-map-0x3000_0000-base}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Offset
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Name
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Access
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{0x00} & \texttt{UART\_TXDATA} & W & write byte to TX
+(\texttt{{[}7:0{]}}) \\
+\texttt{0x00} & \texttt{UART\_TX\_BUSY} & R & bit0=TX busy \\
+\texttt{0x04} & \texttt{UART\_BTN} & R & button state in bits
+\texttt{{[}3:0{]}} \\
+\texttt{0x08} & \texttt{UART\_RXDATA} & R & bits \texttt{{[}7:0{]}}=RX
+byte, bit8=valid (clears on read) \\
+\end{longtable}
+
+\hypertarget{timing-and-throughput-calculations}{%
+\subsubsection{4.7 Timing and Throughput
+Calculations}\label{timing-and-throughput-calculations}}
+
+Clock generation is configured as:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Input: 125 MHz
+\item
+  MMCM multiply: 8 (VCO = 1000 MHz)
+\item
+  MMCM divide: 20 (system clock = 50 MHz)
+\end{enumerate}
+
+Derived performance:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  AES latency ≈ 22 cycles
+\item
+  At 50 MHz, cycle time = 20 ns
+\item
+  AES operation time ≈ \texttt{22\ ×\ 20\ ns\ =\ 440\ ns}
+\item
+  AES throughput ≈ \texttt{(50e6\ /\ 22)\ ×\ 16\ bytes\ =\ 36.36\ MB/s}
+\end{enumerate}
+
+UART line-rate comparison:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \texttt{115200} baud with 8-N-1 framing =\textgreater{} 10 bits per
+  character
+\item
+  Character time ≈ \texttt{10\ /\ 115200\ =\ 86.8\ us}
+\item
+  UART is the system bottleneck, not AES compute latency
+\end{enumerate}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{firmware-behavior}{%
+\subsection{5. Firmware Behavior}\label{firmware-behavior}}
+
+Firmware is designed around two operating paths:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Built-in validation mode (BTN0):} runs NIST/FIPS hex vectors
+  plus string tests and prints PASS/FAIL lines.
+\item
+  \textbf{Interactive mode (UART):} captures incoming text, pads to 16
+  bytes, encrypts/decrypts via hardware, and prints results.
+\end{enumerate}
+
+\hypertarget{input-capture-strategy}{%
+\subsubsection{5.1 Input Capture
+Strategy}\label{input-capture-strategy}}
+
+After the first incoming character, firmware enters a fast capture loop
+and stops verbose printing until the message is complete. In the current
+implementation, the loop breaks after around 1000 cycles of silence at
+50 MHz (about 20 microseconds) or on explicit terminators (\texttt{CR},
+\texttt{LF}, \texttt{*}).
+
+This behavior is intentionally simple and worked well for short terminal
+messages during testing.
+
+\hypertarget{aes-register-interface-in-firmware}{%
+\subsubsection{5.2 AES Register Interface in
+Firmware}\label{aes-register-interface-in-firmware}}
+
+Firmware writes:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \texttt{AES\_KEY0..AES\_KEY3}
+\item
+  \texttt{AES\_DIN0..AES\_DIN3}
+\item
+  \texttt{AES\_CTRL} (\texttt{START} + optional \texttt{ENCRYPT} flag)
+\end{enumerate}
+
+Then it polls \texttt{AES\_STATUS} until done and reads
+\texttt{AES\_DOUT0..AES\_DOUT3}.
+
+\hypertarget{firmware-execution-sequence-per-transaction}{%
+\subsubsection{5.3 Firmware Execution Sequence per
+Transaction}\label{firmware-execution-sequence-per-transaction}}
+
+Each encrypt/decrypt transaction follows a fixed sequence:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Gather user payload from UART into local 16-byte block (with PKCS\#7
+  padding).
+\item
+  Convert byte array to 4-word big-endian format.
+\item
+  Write key registers (\texttt{KEY0..KEY3}).
+\item
+  Write input registers (\texttt{DIN0..DIN3}).
+\item
+  Write \texttt{CTRL} with start + mode bits.
+\item
+  Poll \texttt{STATUS.done} until completion.
+\item
+  Read \texttt{DOUT0..DOUT3} and print formatted output.
+\end{enumerate}
+
+This sequence minimizes software complexity and keeps hardware
+interaction explicit and traceable.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{verification-and-results}{%
+\subsection{6. Verification and
+Results}\label{verification-and-results}}
+
+\hypertarget{functional-verification}{%
+\subsubsection{6.1 Functional
+Verification}\label{functional-verification}}
+
+\textbf{Figure 4: Vivado Implementation Summary Dashboard}
+\includegraphics{./screenshots/Screenshot_2026-04-04_102503.png}
+
+Verification was performed at three levels:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  RTL simulation for protocol/timing behavior.
+\item
+  Firmware-level test vectors over UART output.
+\item
+  On-board interactive testing with real serial input.
+\end{enumerate}
+
+\textbf{Figure 5: Vivado Synthesis and Implementation Reports Dashboard}
+\includegraphics{./screenshots/Screenshot_2026-04-04_094602.png}
+
+In addition to functional checks, implementation evidence was captured
+from Vivado project summary, timing, utilization, design-runs, I/O
+ports, and power reports.
+
+\hypertarget{standard-vector-validation}{%
+\subsubsection{6.2 Standard Vector
+Validation}\label{standard-vector-validation}}
+
+Built-in tests include FIPS-197 Appendix B plus additional ECB-mode
+known-answer vectors. Encryption and decryption both pass on hardware.
+
+\hypertarget{debug-issue-we-encountered}{%
+\subsubsection{6.3 Debug Issue We
+Encountered}\label{debug-issue-we-encountered}}
+
+One lesson learned during bring-up was the importance of keeping project
+paths ASCII-only to avoid Tcl parser warnings in Vivado. Keeping
+simulation environment assumptions (like clock jitter modeling) aligned
+with hardware expectations was also key for stable UART capture.
+
+\hypertarget{post-implementation-resource-summary-vivado}{%
+\subsubsection{6.4 Post-Implementation Resource Summary
+(Vivado)}\label{post-implementation-resource-summary-vivado}}
+
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Resource & Used & Available & Utilization \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Slice LUTs & 5213 & 53200 & 9.80\% \\
+Slice Registers & 3331 & 106400 & 3.13\% \\
+Block RAM & 24 & 140 & 17.14\% \\
+Bonded IOB & 11 & 125 & 8.80\% \\
+MMCM & 1 & 4 & 25.00\% \\
+DSP & 0 & 220 & 0.00\% \\
+\end{longtable}
+
+The implemented design fits comfortably on XC7Z020 and leaves
+significant headroom for future features.
+
+\textbf{Figure 6: Post-Implementation Resource Utilization Hierarchy}
+\includegraphics{./screenshots/Screenshot_2026-04-04_092734.png}
+
+\textbf{Figure 7: Secondary Resource Allocation and Device Footprint}
+\includegraphics{./screenshots/Screenshot_2026-04-03_134335.png}
+
+From hierarchy view, the AES wrapper/core is the largest contributor
+(\texttt{u\_aes}), followed by PicoRV32 (\texttt{u\_cpu}), which matches
+the expected architecture split.
+
+\hypertarget{timing-closure-and-run-status-vivado}{%
+\subsubsection{6.5 Timing Closure and Run Status
+(Vivado)}\label{timing-closure-and-run-status-vivado}}
+
+\textbf{Figure 8: Vivado Design Runs Status Summary}
+\includegraphics{./screenshots/Screenshot_2026-04-04_093222.png}
+
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Metric & Observed Value \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Synthesis status & \texttt{synth\_design\ Complete!} \\
+Implementation status & \texttt{write\_bitstream\ Complete!} \\
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Metric
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Observed Value
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Synthesis messages & 343 warnings \\
+Implementation messages & 1 warning \\
+WNS & 1.700 ns \\
+TNS & 0.000 ns \\
+WHS & 0.066 ns \\
+THS & 0.000 ns \\
+Failed routes & 0 \\
+Failing setup endpoints & 0 \\
+Failing hold endpoints & 0 \\
+Total setup endpoints & 9166 \\
+Synthesis run start / elapsed & 4/3/26 3:11 PM / 00:02:01 \\
+Implementation run start / elapsed & 4/3/26 3:13 PM / 00:04:13 \\
+Synthesis strategy & Vivado Synthesis Defaults (Vivado Synthesis
+2018) \\
+Implementation strategy & Vivado Implementation Defaults (Vivado
+Implementation 2018) \\
+\end{longtable}
+
+These values confirm all user timing constraints are met for the
+implemented design.
+
+\textbf{Figure 9: General Implementation Timing Summary Dashboard}
+\includegraphics{./screenshots/Screenshot_2026-04-04_092949.png}
+
+\textbf{Figure 10: Detailed Persistence Timing Summary of Critical Path}
+\includegraphics{./screenshots/Screenshot_2026-04-03_142819.png}
+
+\hypertarget{power-and-thermal-summary-vivado}{%
+\subsubsection{6.6 Power and Thermal Summary
+(Vivado)}\label{power-and-thermal-summary-vivado}}
+
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Metric & Observed Value \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Total on-chip power & 0.261 W \\
+Dynamic power & 0.152 W (58\%) \\
+Static power & 0.109 W (42\%) \\
+Junction temperature & 28.0 C \\
+Thermal margin & 57.0 C (4.8 W) \\
+Effective thetaJA & 11.5 C/W \\
+Design power budget & Not Specified \\
+Power budget margin & N/A \\
+Off-chip device power & 0 W \\
+Confidence level & Low \\
+\end{longtable}
+
+Dynamic breakdown highlights MMCM as a dominant switching contributor in
+this run, while BRAM and I/O power remain comparatively small.
+
+\textbf{Figure 11: On-Chip Dynamic and Static Power Consumption Graphs}
+\includegraphics{./screenshots/Screenshot_2026-04-04_102416.png}
+
+Observed dynamic components from report view include:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Clocks: 0.008 W
+\item
+  Signals: 0.020 W
+\item
+  Logic: 0.018 W
+\item
+  BRAM: \textless0.001 W
+\item
+  MMCM: 0.106 W
+\item
+  I/O: 0.001 W
+\end{enumerate}
+
+\hypertarget{io-constraint-validation-against-implementation}{%
+\subsubsection{6.7 I/O Constraint Validation Against
+Implementation}\label{io-constraint-validation-against-implementation}}
+
+Implemented I/O ports match the intended board mapping:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \texttt{clk\_125\ -\textgreater{}\ H16}
+\item
+  \texttt{rst\_n\ -\textgreater{}\ M20}
+\item
+  \texttt{uart\_rx\ -\textgreater{}\ W10}
+\item
+  \texttt{uart\_tx\ -\textgreater{}\ V10}
+\item
+  \texttt{led{[}0..2{]}\ -\textgreater{}\ R14,\ P14,\ N16}
+\item
+  \texttt{btn{[}0..3{]}\ -\textgreater{}\ D19,\ D20,\ L20,\ L19}
+\end{enumerate}
+
+Vivado I/O Ports view shows these pins fixed with \texttt{LVCMOS33},
+consistent with constraints and board-level electrical setup.
+
+\textbf{Figure 12: Detailed I/O Port Specification and Voltage
+Configuration}
+\includegraphics{./screenshots/Screenshot_2026-04-04_102147.png}
+
+Additional implementation details from I/O report:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  All listed ports are at \texttt{Vcco\ =\ 3.300\ V}.
+\item
+  \texttt{uart\_tx} is implemented as output with drive strength
+  \texttt{12} and slew \texttt{SLOW}.
+\item
+  LED outputs are also configured with drive \texttt{12} and
+  \texttt{SLOW} slew.
+\item
+  Buttons and clock/reset are mapped as standard single-ended
+  \texttt{LVCMOS33} inputs.
+\end{enumerate}
+
+\hypertarget{uart-evidence-from-hardware-run}{%
+\subsubsection{6.8 UART Evidence from Hardware
+Run}\label{uart-evidence-from-hardware-run}}
+
+\textbf{Figure 13: Docklight Serial Terminal Communication Settings}
+\includegraphics{./screenshots/Screenshot_2026-04-04_093730.png}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Port settings: \texttt{COM11}, \texttt{115200}, \texttt{8-N-1}.
+\item
+  Built-in NIST vectors print
+  \texttt{Encrypt:\ PASS\ \textbar{}\ Decrypt:\ PASS}.
+\item
+  Interactive mode correctly captures text and produces valid
+  ciphertext.
+\end{enumerate}
+
+\textbf{Figure 14: NIST FIPS-197 Appendix B Verification Output
+(Docklight)} \includegraphics{./screenshots/Screenshot_(5).png}
+
+\textbf{Figure 15: Extended Test Suite and Result Verification}
+\includegraphics{./screenshots/Screenshot_(6).png}
+
+\textbf{Figure 16: Interactive Session with Multiple User Inputs and
+Outputs} \includegraphics{./screenshots/Screenshot_(7).png}
+
+\hypertarget{physical-hardware-integration-gallery}{%
+\subsubsection{6.9 Physical Hardware Integration
+Gallery}\label{physical-hardware-integration-gallery}}
+
+To confirm the full physical integration, we provide the following photo
+gallery of the PYNQ-Z2 board connected to the CP2102 Bridge.
+
+\textbf{Figure 17: Complete AES SoC Hardware Setup}
+\includegraphics{./photos/1000396172.png}
+
+\textbf{Figure 18: Close-up of the Zynq-7020 XC7Z020 Main Processor and
+Cooling} \includegraphics{./photos/1000396170.png}
+
+\textbf{Figure 19: CP2102 USB-to-UART Bridge (Side View)}
+\includegraphics{./photos/1000396102.png}
+
+\textbf{Figure 20: UART Interface Wiring Close-up}
+\includegraphics{./photos/1000396101.png}
+
+\textbf{Figure 21: Operational Hardware status LEDs during AES
+Execution} \includegraphics{./photos/1000396111.png}
+
+\hypertarget{technical-verification-matrix}{%
+\subsubsection{6.10 Technical Verification
+Matrix}\label{technical-verification-matrix}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Checkpoint
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Method
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Expected Result
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Observed Result
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+AES known-answer tests & BTN0 built-in vectors & Ciphertext matches
+references & PASS \\
+AES round-trip & Encrypt then decrypt & Original plaintext restored &
+PASS \\
+UART RX/TX path & Interactive terminal session & Correct echo +
+formatted crypto output & PASS \\
+AXI read/write path & Firmware register transactions & Valid handshakes
+and deterministic responses & PASS \\
+Clock/reset startup & Power-on and reset cycles & Stable boot and help
+banner & PASS \\
+Timing closure & Vivado timing summary & Non-negative slack & PASS \\
+Power sanity & Vivado power report & Stable operation at target clock &
+PASS \\
+\end{longtable}
+
+\hypertarget{known-design-constraints}{%
+\subsubsection{6.11 Known Design
+Constraints}\label{known-design-constraints}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  UART RX uses a single-byte hold register (no deep FIFO), so sustained
+  burst traffic can overwrite unread data.
+\item
+  AES engine is iterative, optimized for area rather than peak
+  throughput.
+\item
+  Current software loop is polling-based; no interrupt-driven I/O path
+  is used.
+\item
+  IMEM initialization relies on external hex file management during
+  build/synthesis.
+\end{enumerate}
+
+These are acceptable for the project scope and can be improved in future
+revisions.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+All evidence required for the final submission has been captured through
+behavioral simulation and hardware UART traces. These figures verify the
+functionality of the custom AXI interconnect, the PicoRV32's control
+logic, and the binary-correct performance of the AES-128 cryptographic
+engine on the PYNQ-Z2 board.
+
+As shown from \textbf{Fig. 1 to Fig. 21}, the project covers the full
+verification spectrum from RTL sources to physical silicon deployment.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{conclusion}{%
+\subsection{10. Conclusion}\label{conclusion}}
+
+This project successfully demonstrates a complete AES-accelerated RISC-V
+SoC on FPGA using a hand-integrated RTL flow. The hardware and firmware
+were integrated around a clean memory-mapped architecture, validated
+with standard cryptographic vectors, and demonstrated through real UART
+interaction.
+
+Beyond passing tests, the project gave us practical lessons in
+clock-domain realism, simulation accuracy, and system-level integration.
+The resulting platform is a solid base for next steps such as CBC/CTR
+modes, DMA support, or performance-oriented AES pipelining.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{appendix-a-report-submission-checklist}{%
+\subsection{Appendix A: Report Submission
+Checklist}\label{appendix-a-report-submission-checklist}}
+
+\begin{itemize}
+\tightlist
+\item[$\boxtimes$]
+  Add at least 7 Vivado screenshots (16 figures included).
+\item[$\boxtimes$]
+  Add at least 4 UART screenshots (integrated in Figures 13-16).
+\item[$\boxtimes$]
+  Add at least 3 real hardware photos (5 figures in Hardware Gallery).
+\item[$\boxtimes$]
+  Number and caption every figure (21 Figures total).
+\item[$\boxtimes$]
+  Cross-reference figures in text (e.g., Fig. 1 to Fig. 21).
+\item[$\boxtimes$]
+  Keep all figure text readable.
+\item[$\boxtimes$]
+  Ensure final PDF has consistent fonts, spacing, and caption style.
+\end{itemize}
+
+\end{document}

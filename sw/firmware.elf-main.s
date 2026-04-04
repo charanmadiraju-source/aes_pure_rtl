@@ -789,9 +789,9 @@ main:
 	addi	s11,a7,%lo(.LC18+11)
 	addi	s10,a6,%lo(.LC21+14)
 	sw	a0,64(sp)
-	sw	a1,48(sp)
-	sw	a2,52(sp)
-	sw	a3,56(sp)
+	sw	a1,56(sp)
+	sw	a2,48(sp)
+	sw	a3,52(sp)
 	sw	a4,72(sp)
 	sw	a5,76(sp)
 .L202:
@@ -1276,7 +1276,7 @@ main:
 	lw	a5,0(a4)
 	andi	a5,a5,1
 	bne	a5,zero,.L193
-	lw	a5,48(sp)
+	lw	a5,56(sp)
 	sw	a2,0(a4)
 	lbu	a2,0(a3)
 	bne	a3,a5,.L194
@@ -1290,7 +1290,7 @@ main:
 	lw	a5,0(a4)
 	andi	a5,a5,1
 	bne	a5,zero,.L195
-	lw	a5,52(sp)
+	lw	a5,48(sp)
 	sw	a2,0(a4)
 	lbu	a2,0(a3)
 	bne	a3,a5,.L196
@@ -1304,7 +1304,7 @@ main:
 	lw	a5,0(a4)
 	andi	a5,a5,1
 	bne	a5,zero,.L197
-	lw	a5,56(sp)
+	lw	a5,52(sp)
 	sw	a2,0(a4)
 	lbu	a2,0(a3)
 	bne	a3,a5,.L198
@@ -1326,11 +1326,10 @@ main:
 	li	a3,1
 .L203:
 	li	a4,805306368
-	li	a1,98304
 	addi	a4,a4,8
-	addi	a1,a1,1697
 	li	a2,0
 	li	a0,0
+	li	a1,1001
 .L204:
 	lw	a5,0(a4)
 	andi	a6,a5,256
@@ -1396,7 +1395,7 @@ main:
 	lw	a5,0(a4)
 	andi	a5,a5,1
 	bne	a5,zero,.L225
-	lw	a5,48(sp)
+	lw	a5,56(sp)
 	sw	a2,0(a4)
 	lbu	a2,0(a3)
 	bne	a3,a5,.L226
@@ -1410,7 +1409,7 @@ main:
 	lw	a5,0(a4)
 	andi	a5,a5,1
 	bne	a5,zero,.L228
-	lw	a5,52(sp)
+	lw	a5,48(sp)
 	sw	a2,0(a4)
 	lbu	a2,0(a3)
 	bne	a3,a5,.L227
@@ -1424,7 +1423,7 @@ main:
 	lw	a5,0(a4)
 	andi	a5,a5,1
 	bne	a5,zero,.L229
-	lw	a5,56(sp)
+	lw	a5,52(sp)
 	sw	a2,0(a4)
 	lbu	a2,0(a3)
 	bne	a3,a5,.L230

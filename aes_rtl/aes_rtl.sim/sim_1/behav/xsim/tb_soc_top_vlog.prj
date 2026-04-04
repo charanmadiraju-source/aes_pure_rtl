@@ -1,0 +1,26 @@
+# compile verilog/system verilog design source files
+verilog xil_defaultlib  \
+"../../../../../rtl/aes_axi4lite_wrapper.v" \
+"../../../../../rtl/aes_core.v" \
+"../../../../../rtl/aes_dec_round.v" \
+"../../../../../rtl/aes_enc_round.v" \
+"../../../../../rtl/aes_inv_mixcol.v" \
+"../../../../../rtl/aes_inv_sbox.v" \
+"../../../../../rtl/aes_key_expand.v" \
+"../../../../../rtl/aes_mixcol.v" \
+"../../../../../rtl/aes_sbox.v" \
+"../../../../../rtl/axi_intercon.v" \
+"../../../../../rtl/bram_mem.v" \
+"../../../../../rtl/picorv32.v" \
+"../../../../../rtl/reset_controller.v" \
+"../../../../../rtl/soc_top.v" \
+"../../../../../rtl/uart_axi4lite_wrapper.v" \
+"../../../../../rtl/uart_rx.v" \
+"../../../../../rtl/uart_tx.v" \
+"../../../../../sim/tb_soc_top.v" \
+
+# compile glbl module
+verilog xil_defaultlib "glbl.v"
+
+# Do not sort compile order
+nosort

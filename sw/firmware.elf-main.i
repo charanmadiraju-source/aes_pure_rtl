@@ -305,7 +305,7 @@ int main(void)
                     timeout_cnt++;
 
 
-                    if (timeout_cnt > 100000) {
+                    if (timeout_cnt > 1000) {
                         break;
                     }
                 }

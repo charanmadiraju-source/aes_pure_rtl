@@ -1,8 +1,8 @@
 # Interactive AES-128 FPGA System-on-Chip (SoC)
 **Target Platform:** PYNQ-Z2 (Zynq-7000)
-**Architecture:** Pure RTL (No Block Designs)
+**Architecture:** Custom RTL (No Block Designs)
 
-This project implements a complete, self-contained interactive SoC utilizing a RISC-V softcore processor tightly coupled with a hardware AES-128 cryptographic accelerator. It is designed to act as an instantaneous interactive firmware environment where data transmitted via a serial terminal (Docklight/PuTTY) is captured, padded, encrypted in hardware, and returned to the user.
+This project implements a complete, self-contained interactive SoC utilizing a RISC-V softcore processor tightly coupled with a hardware AES-128 cryptographic accelerator. It is designed to act as an instantaneous interactive firmware environment where data transmitted via a serial terminal (Docklight/PuTTY) is captured, padded, encrypted in hardware, and returned to the user cleanly and silently.
 
 ---
 
@@ -46,26 +46,29 @@ The system natively utilizes the PYNQ-Z2's 125MHz oscillator, divided down to a 
 
 ## 💻 Software & Toolchain Overview
 
-The firmware is written in C and compiled into raw machine code that is baked directly into the FPGA Bitstream upon programming.
+The firmware is written in C and compiled into raw machine code that is baked directly into the FPGA Bitstream upon programming. **The project fully supports both Windows and Linux/WSL environments.**
 
-### Installation
-The project includes a fully automated toolchain installer.
-Double-click `setup_toolchain.bat` on any Windows PC. It will automatically download the official xPack RISC-V GCC Windows compiler, extract it, and place it into a `\tools\` parent directory.
+### 1. Installation
+The project includes fully automated toolchain installers for both OS variants.
+* **On Windows:** Double-click `setup_toolchain.bat`.
+* **On Linux / Ubuntu WSL:** Run `bash setup_toolchain.sh`.
 
-### Building
-To recompile the firmware, double-click `sw\build.bat`. 
-* This invokes `riscv-none-elf-gcc` to generate the `.elf` binary.
-* It extracts the machine-code using `objcopy`.
-* It reformats the output into `firmware.hex` ready to be loaded by Vivado block RAM initializations.
-*(Note: It is configured with `-save-temps` to allow you to inspect the raw `.s` assembly code).*
+It will automatically download the official xPack RISC-V GCC compiler, extract it, and place it into a `\tools\` parent directory safely next to the project folder.
+
+### 2. Building Firmware
+Recompiling firmware generates `.o` and `.s` intermediate files for manual inspection alongside the final `.elf` and `.hex` binaries.
+* **On Windows:** Double-click `sw\build.bat`. 
+* **On Linux / Ubuntu WSL:** Run `bash sw/build.sh` (this efficiently uses native Python to process hex files).
+* *Note: The compilation pipelines extract machine-code using `objcopy` and dynamically reformat it into a 32-bit `firmware.hex` ready to be loaded by Vivado.*
 
 ---
 
 ## 🚀 Interactive Firmware Logic
 
-Rather than static execution, the `main.c` firmware employs a highly optimized continuous polling loop designed specifically to prevent UART bottlenecks.
+Rather than static execution, the `main.c` firmware employs a highly optimized, completely silent continuous polling loop designed specifically to prevent UART bottlenecks. It utilizes the dedicated 16-byte cryptographic hardware key: `HardwareAES128!K`.
 
 1. **Unblocked Capture:** Upon receiving an initial character from a PC terminal via `UART_RX`, the processor instantly shifts into a high-speed buffer loop, suspending all slow printing operations. 
 2. **Burst Silence Timeout:** At 115200 baud, characters arrive roughly every 87 microseconds. If 2 milliseconds elapse without a character (derived as 100,000 cycles on the 50MHz clock), the CPU designates the transmission block as "complete".
-3. **Graceful Overflow:** Native AES processes 16-byte boundaries. If the host PC blasts a 50-character string, the firmware intelligently captures the first 15 characters, warns the user (`...[Truncated! Max 15 chars]`), and flawlessly processes the encryption, completely bypassing the potential to freeze or crash.
+3. **Graceful Overflow:** Native AES processes 16-byte boundaries. If the host PC blasts a massive string (e.g. 50 characters), the firmware intelligently captures the first 15 characters, warns the user (`...[Truncated! Max 15 chars]`), and flawlessly processes the encryption, bypassing the potential to freeze or crash.
 4. **Resiliency:** The system cleanly flushes dangling carriage returns (`<CR>`) or line feeds (`<LF>`), guaranteeing the system is instantly ready for the next incoming sequence without requiring physical button resets.
+5. **Clean Interface:** We stripped out verbose printing headers allowing Docklight/PC communication sequences to cleanly parse the hardware AES results seamlessly.

@@ -1,0 +1,14 @@
+#-----------------------------------------------------------
+# Webtalk v2018.2 (64-bit)
+# SW Build 2258646 on Thu Jun 14 20:03:12 MDT 2018
+# IP Build 2256618 on Thu Jun 14 22:10:49 MDT 2018
+# Start of session at: Fri Apr  3 14:53:24 2026
+# Process ID: 27372
+# Current directory: D:/AES final 2/aes_pure_rtl/aes_rtl/aes_rtl.sim/sim_1/behav/xsim
+# Command line: wbtcv.exe -mode batch -source D:/AES final 2/aes_pure_rtl/aes_rtl/aes_rtl.sim/sim_1/behav/xsim/xsim.dir/tb_soc_top_behav/webtalk/xsim_webtalk.tcl -notrace
+# Log file: D:/AES final 2/aes_pure_rtl/aes_rtl/aes_rtl.sim/sim_1/behav/xsim/webtalk.log
+# Journal file: D:/AES final 2/aes_pure_rtl/aes_rtl/aes_rtl.sim/sim_1/behav/xsim\webtalk.jou
+#-----------------------------------------------------------
+source D:/AES -notrace
+couldn't read file "D:/AES": permission denied
+INFO: [Common 17-206] Exiting Webtalk at Fri Apr  3 14:53:24 2026...

@@ -1,0 +1,144 @@
+Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
+------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2018.2 (win64) Build 2258646 Thu Jun 14 20:03:12 MDT 2018
+| Date         : Sat Apr  4 10:15:11 2026
+| Host         : charan2 running 64-bit major release  (build 9200)
+| Command      : report_control_sets -verbose -file soc_top_control_sets_placed.rpt
+| Design       : soc_top
+| Device       : xc7z020
+------------------------------------------------------------------------------------
+
+Control Set Information
+
+Table of Contents
+-----------------
+1. Summary
+2. Histogram
+3. Flip-Flop Distribution
+4. Detailed Control Set Information
+
+1. Summary
+----------
+
++----------------------------------------------------------+-------+
+|                          Status                          | Count |
++----------------------------------------------------------+-------+
+| Number of unique control sets                            |    76 |
+| Unused register locations in slices containing registers |   122 |
++----------------------------------------------------------+-------+
+
+
+2. Histogram
+------------
+
++--------+--------------+
+| Fanout | Control Sets |
++--------+--------------+
+|      2 |            2 |
+|      8 |            6 |
+|     10 |            5 |
+|     14 |            2 |
+|    16+ |           61 |
++--------+--------------+
+
+
+3. Flip-Flop Distribution
+-------------------------
+
++--------------+-----------------------+------------------------+-----------------+--------------+
+| Clock Enable | Synchronous Set/Reset | Asynchronous Set/Reset | Total Registers | Total Slices |
++--------------+-----------------------+------------------------+-----------------+--------------+
+| No           | No                    | No                     |             206 |           54 |
+| No           | No                    | Yes                    |             138 |           26 |
+| No           | Yes                   | No                     |             178 |           38 |
+| Yes          | No                    | No                     |            3774 |          947 |
+| Yes          | No                    | Yes                    |            1654 |          345 |
+| Yes          | Yes                   | No                     |             712 |          126 |
++--------------+-----------------------+------------------------+-----------------+--------------+
+
+
+4. Detailed Control Set Information
+-----------------------------------
+
++--------------------+---------------------------------------------------------+-------------------------------------------------------+------------------+----------------+
+|    Clock Signal    |                      Enable Signal                      |                    Set/Reset Signal                   | Slice Load Count | Bel Load Count |
++--------------------+---------------------------------------------------------+-------------------------------------------------------+------------------+----------------+
+|  clk               | u_uart/u_tx/o_uart_tx_i_1_n_0                           | u_rstctrl/Q[0]                                        |                1 |              2 |
+|  clk_125_IBUF_BUFG |                                                         | u_mmcm_i_1_n_0                                        |                1 |              2 |
+|  clk               | u_uart/btn_stable[3]_i_1_n_0                            | u_rstctrl/Q[0]                                        |                2 |              8 |
+|  clk               |                                                         | u_cpu/picorv32_core/pcpi_div/instr_rem_i_1_n_0        |                1 |              8 |
+|  clk               |                                                         | u_cpu/picorv32_core/pcpi_mul/instr_mulhu_i_1_n_0      |                1 |              8 |
+|  clk               | u_cpu/picorv32_core/s_axi_awready_reg_0[0]              | u_rstctrl/Q[0]                                        |                1 |              8 |
+|  clk               | u_cpu/picorv32_core/pcpi_timeout_counter[3]_i_2_n_0     | u_cpu/picorv32_core/pcpi_mul/SS[0]                    |                1 |              8 |
+|  clk               | u_cpu/picorv32_core/mem_wstrb[3]_i_1_n_0                |                                                       |                2 |              8 |
+|  clk               | u_cpu/picorv32_core/mem_rdata_q[19]_i_1_n_0             |                                                       |                1 |             10 |
+|  clk               | u_cpu/picorv32_core/mem_rdata_q[24]_i_1_n_0             |                                                       |                4 |             10 |
+|  clk               | u_cpu/picorv32_core/mem_rdata_q[11]_i_1_n_0             |                                                       |                2 |             10 |
+|  clk               | u_cpu/picorv32_core/is_lui_auipc_jal_jalr_addi_add_sub0 | u_cpu/picorv32_core/instr_lhu_i_1_n_0                 |                2 |             10 |
+|  clk               | u_cpu/picorv32_core/latched_rd[4]_i_1_n_0               | u_rstctrl/Q[0]                                        |                2 |             10 |
+|  clk               | u_cpu/picorv32_core/pcpi_mul/E[0]                       | u_cpu/picorv32_core/cpu_state[7]_i_1_n_0              |                3 |             14 |
+|  clk               | u_cpu/picorv32_core/p_1_in__0                           |                                                       |                3 |             14 |
+|  clk               | u_uart/u_tx/shift_reg[7]_i_1_n_0                        | u_rstctrl/Q[0]                                        |                3 |             16 |
+|  clk               | u_uart/u_rx/E[0]                                        | u_rstctrl/Q[0]                                        |                2 |             16 |
+|  clk               | u_uart/u_rx/shift_1                                     | u_rstctrl/Q[0]                                        |                2 |             16 |
+|  clk               | u_uart/u_rx/o_valid_i_1_n_0                             | u_rstctrl/Q[0]                                        |                2 |             16 |
+|  clk               | u_cpu/picorv32_core/E[0]                                | u_rstctrl/Q[0]                                        |                2 |             16 |
+|  clk               | u_uart/s_axi_bvalid0                                    | u_rstctrl/Q[0]                                        |                1 |             16 |
+|  clk               | u_cpu/picorv32_core/s_axi_arready0_0                    | u_rstctrl/Q[0]                                        |                5 |             18 |
+|  clk               | u_uart/u_tx/baud_cnt_0                                  | u_rstctrl/Q[0]                                        |                4 |             18 |
+|  clk               | u_cpu/picorv32_core/instr_lui0                          | u_cpu/picorv32_core/decoded_imm_j[28]_i_1_n_0         |                3 |             18 |
+|  clk               | u_cpu/picorv32_core/mem_rdata_q[31]_i_1_n_0             |                                                       |                7 |             20 |
+|  clk               | u_cpu/picorv32_core/is_lui_auipc_jal_jalr_addi_add_sub0 | u_cpu/picorv32_core/decoded_imm[31]_i_1_n_0           |                3 |             24 |
+|  clk               | u_cpu/picorv32_core/awaddr_reg_reg[14][0]               |                                                       |                4 |             26 |
+|  clk               | u_cpu/picorv32_core/awaddr_reg_reg[15][0]               |                                                       |                4 |             28 |
+|  clk               |                                                         | u_rstctrl/rst_shift[15]_i_1_n_0                       |                2 |             32 |
+|  clk               | u_uart/u_rx/cnt_0                                       | u_rstctrl/Q[0]                                        |                6 |             32 |
+|  clk               | u_cpu/picorv32_core/mem_16bit_buffer                    |                                                       |                8 |             32 |
+|  clk               | u_cpu/picorv32_core/mem_addr[29]_i_1_n_0                |                                                       |                8 |             36 |
+|  clk               | u_cpu/picorv32_core/is_lui_auipc_jal_jalr_addi_add_sub0 | u_rstctrl/Q[0]                                        |               10 |             46 |
+|  clk               | u_aes/aes_pulse_cnt[0]_i_1_n_0                          | u_rstctrl/Q[0]                                        |                6 |             48 |
+|  clk               | u_uart/uart_pulse_cnt[0]_i_1_n_0                        | u_rstctrl/Q[0]                                        |                6 |             48 |
+|  clk               | u_rstctrl/cpu_rstn                                      | u_cpu/picorv32_core/pcpi_mul/rs1[62]_i_1_n_0          |                5 |             62 |
+|  clk               | u_cpu/picorv32_core/pcpi_div/divisor                    | u_cpu/picorv32_core/pcpi_div/divisor[30]_i_1_n_0      |               11 |             62 |
+|  clk               | u_aes/key_reg[31]_i_1_n_0                               | u_rstctrl/Q[0]                                        |               15 |             64 |
+|  clk               | u_aes/key_reg[63]_i_1_n_0                               | u_rstctrl/Q[0]                                        |               12 |             64 |
+|  clk               | u_cpu/picorv32_core/pcpi_div/divisor                    |                                                       |                9 |             64 |
+|  clk               | u_aes/key_reg[95]_i_1_n_0                               | u_rstctrl/Q[0]                                        |               16 |             64 |
+|  clk               | u_cpu/picorv32_core/s_axi_rdata_reg[31][0]              | u_rstctrl/Q[0]                                        |               14 |             64 |
+|  clk               | u_aes/din_reg[31]_i_1_n_0                               | u_rstctrl/Q[0]                                        |               12 |             64 |
+|  clk               | u_cpu/picorv32_core/reg_op2[31]_i_1_n_0                 |                                                       |               15 |             64 |
+|  clk               | u_cpu/picorv32_core/reg_op1[31]_i_1_n_0                 |                                                       |               14 |             64 |
+|  clk               | u_cpu/picorv32_core/pcpi_div/quotient                   | u_cpu/picorv32_core/pcpi_div/quotient_msk[31]_i_1_n_0 |               13 |             64 |
+|  clk               | u_cpu/picorv32_core/pcpi_mul/pcpi_wr_i_1_n_0            |                                                       |               12 |             64 |
+|  clk               | u_cpu/picorv32_core/mem_wdata[31]_i_1_n_0               |                                                       |               11 |             64 |
+|  clk               | u_cpu/picorv32_core/pcpi_div/dividend                   |                                                       |                8 |             64 |
+|  clk               | u_cpu/picorv32_core/pcpi_div/quotient_msk[31]_i_2_n_0   | u_cpu/picorv32_core/pcpi_div/quotient_msk[31]_i_1_n_0 |               10 |             64 |
+|  clk               | u_aes/key_reg[127]_i_1_n_0                              | u_rstctrl/Q[0]                                        |               14 |             64 |
+|  clk               | u_aes/din_reg[95]_i_1_n_0                               | u_rstctrl/Q[0]                                        |               13 |             64 |
+|  clk               | u_aes/din_reg[63]_i_1_n_0                               | u_rstctrl/Q[0]                                        |               18 |             64 |
+|  clk               | u_aes/din_reg[127]_i_1_n_0                              | u_rstctrl/Q[0]                                        |                9 |             64 |
+|  clk               | u_cpu/picorv32_core/instr_lui0                          |                                                       |               21 |             90 |
+|  clk               | u_cpu/picorv32_core/is_lui_auipc_jal_jalr_addi_add_sub0 |                                                       |               19 |             94 |
+|  clk               | u_cpu/picorv32_core/reg_next_pc_reg[31]_0[3]            | u_rstctrl/Q[0]                                        |               23 |            124 |
+|  clk               | u_rstctrl/cpu_rstn                                      | u_cpu/picorv32_core/pcpi_mul/mul_counter[6]_i_1_n_0   |               32 |            170 |
+|  clk               | u_cpu/picorv32_core/p_0_in_2                            |                                                       |               12 |            192 |
+|  clk               | u_rstctrl/cpu_rstn                                      |                                                       |               24 |            196 |
+|  clk               |                                                         |                                                       |               54 |            206 |
+|  clk               | u_aes/u_aes/u_kx/rk_reg[8][127][0]                      |                                                       |               79 |            256 |
+|  clk               | u_aes/u_aes/u_kx/rk_reg[7][127][0]                      |                                                       |               58 |            256 |
+|  clk               | u_aes/u_aes/u_kx/rk_reg[3][127][0]                      |                                                       |               61 |            256 |
+|  clk               | u_aes/u_aes/u_kx/rk_reg[6][127][0]                      |                                                       |               63 |            256 |
+|  clk               | u_aes/u_aes/u_kx/rk_reg[2][127][0]                      |                                                       |               67 |            256 |
+|  clk               | u_aes/u_aes/u_kx/rk_reg[1][127][0]                      |                                                       |              113 |            256 |
+|  clk               | u_aes/u_aes/u_kx/rk_reg[10][127][0]                     |                                                       |               52 |            256 |
+|  clk               | u_aes/u_aes/u_kx/rk_reg[5][127][0]                      |                                                       |               63 |            256 |
+|  clk               | u_aes/u_aes/u_kx/rk_reg[4][127][0]                      |                                                       |               62 |            256 |
+|  clk               | u_aes/u_aes/data_out[127]_i_1_n_0                       | u_rstctrl/Q[0]                                        |               61 |            256 |
+|  clk               | u_aes/u_aes/u_kx/E[0]                                   |                                                       |               50 |            256 |
+|  clk               | u_aes/u_aes/u_kx/rk_reg[9][127][0]                      |                                                       |              103 |            256 |
+|  clk               |                                                         | u_rstctrl/Q[0]                                        |               59 |            266 |
+|  clk               | u_aes/u_aes/state[1]                                    | u_rstctrl/Q[0]                                        |               74 |            284 |
+|  clk               | u_aes/u_aes/u_kx/key_out[127]_i_1_n_0                   | u_rstctrl/Q[0]                                        |               52 |            296 |
++--------------------+---------------------------------------------------------+-------------------------------------------------------+------------------+----------------+
+
+

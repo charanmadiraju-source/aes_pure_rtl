@@ -1,0 +1,14 @@
+{
+	"folders": [
+		{
+			"path": ".."
+		},
+		{
+			"path": "../../SOC lab experiments/uart_tx"
+		},
+		{
+			"path": "../../fft_pure_rtl"
+		}
+	],
+	"settings": {}
+}

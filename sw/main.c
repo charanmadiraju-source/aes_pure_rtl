@@ -138,9 +138,9 @@ int main(void)
                     }
                 } else {
                     timeout_cnt++;
-                    // 100,000 cycles at 50MHz = 2 milliseconds of total silence.
+                    // 1,000 cycles at 50MHz = 0.02 milliseconds of total silence.
                     // Docklight never pauses more than ~0.1ms between bytes in a sequence.
-                    if (timeout_cnt > 100000) {
+                    if (timeout_cnt > 1000) {
                         break; 
                     }
                 }

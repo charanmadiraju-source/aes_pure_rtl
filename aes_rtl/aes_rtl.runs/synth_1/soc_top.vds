@@ -2,8 +2,8 @@
 # Vivado v2018.2 (64-bit)
 # SW Build 2258646 on Thu Jun 14 20:03:12 MDT 2018
 # IP Build 2256618 on Thu Jun 14 22:10:49 MDT 2018
-# Start of session at: Fri Apr  3 13:57:19 2026
-# Process ID: 24764
+# Start of session at: Sat Apr  4 10:11:22 2026
+# Process ID: 18924
 # Current directory: D:/AES final 2/aes_pure_rtl/aes_rtl/aes_rtl.runs/synth_1
 # Command line: vivado.exe -log soc_top.vds -product Vivado -mode batch -messageDb vivado.pb -notrace -source soc_top.tcl
 # Log file: D:/AES final 2/aes_pure_rtl/aes_rtl/aes_rtl.runs/synth_1/soc_top.vds
@@ -15,9 +15,9 @@ Starting synth_design
 Attempting to get a license for feature 'Synthesis' and/or device 'xc7z020'
 INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7z020'
 INFO: Launching helper process for spawning children vivado processes
-INFO: Helper process launched with PID 22628 
+INFO: Helper process launched with PID 9456 
 ---------------------------------------------------------------------------------
-Starting RTL Elaboration : Time (s): cpu = 00:00:03 ; elapsed = 00:00:05 . Memory (MB): peak = 418.156 ; gain = 96.930
+Starting RTL Elaboration : Time (s): cpu = 00:00:02 ; elapsed = 00:00:06 . Memory (MB): peak = 418.852 ; gain = 98.000
 ---------------------------------------------------------------------------------
 INFO: [Synth 8-6157] synthesizing module 'soc_top' [D:/AES final 2/aes_pure_rtl/rtl/soc_top.v:4]
 INFO: [Synth 8-6157] synthesizing module 'MMCME2_BASE' [E:/Vivado/Vivado/2018.2/scripts/rt/data/unisim_comp.v:25882]
@@ -407,7 +407,7 @@ WARNING: [Synth 8-3331] design bram_mem__parameterized0 has unconnected port s_a
 WARNING: [Synth 8-3331] design bram_mem__parameterized0 has unconnected port s_axi_araddr[26]
 INFO: [Common 17-14] Message 'Synth 8-3331' appears 100 times and further instances of the messages will be disabled. Use the Tcl command set_msg_config to change the current settings.
 ---------------------------------------------------------------------------------
-Finished RTL Elaboration : Time (s): cpu = 00:00:05 ; elapsed = 00:00:08 . Memory (MB): peak = 496.793 ; gain = 175.566
+Finished RTL Elaboration : Time (s): cpu = 00:00:04 ; elapsed = 00:00:09 . Memory (MB): peak = 496.582 ; gain = 175.730
 ---------------------------------------------------------------------------------
 
 Report Check Netlist: 
@@ -487,10 +487,10 @@ WARNING: [Synth 8-3295] tying undriven pin u_cpu:irq[0] to constant 0 [D:/AES fi
 Start Handling Custom Attributes
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Handling Custom Attributes : Time (s): cpu = 00:00:05 ; elapsed = 00:00:09 . Memory (MB): peak = 496.793 ; gain = 175.566
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:05 ; elapsed = 00:00:09 . Memory (MB): peak = 496.582 ; gain = 175.730
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:05 ; elapsed = 00:00:09 . Memory (MB): peak = 496.793 ; gain = 175.566
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:05 ; elapsed = 00:00:09 . Memory (MB): peak = 496.582 ; gain = 175.730
 ---------------------------------------------------------------------------------
 INFO: [Netlist 29-17] Analyzing 1 Unisim elements for replacement
 INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
@@ -510,22 +510,22 @@ INFO: [Project 1-111] Unisim Transformation Summary:
   A total of 1 instances were transformed.
   MMCME2_BASE => MMCME2_ADV: 1 instances
 
-Constraint Validation Runtime : Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.009 . Memory (MB): peak = 887.777 ; gain = 0.000
+Constraint Validation Runtime : Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.042 . Memory (MB): peak = 887.973 ; gain = 0.000
 ---------------------------------------------------------------------------------
-Finished Constraint Validation : Time (s): cpu = 00:00:19 ; elapsed = 00:00:31 . Memory (MB): peak = 887.777 ; gain = 566.551
+Finished Constraint Validation : Time (s): cpu = 00:00:17 ; elapsed = 00:00:26 . Memory (MB): peak = 887.973 ; gain = 567.121
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Loading Part and Timing Information
 ---------------------------------------------------------------------------------
 Loading part: xc7z020clg400-1
 ---------------------------------------------------------------------------------
-Finished Loading Part and Timing Information : Time (s): cpu = 00:00:19 ; elapsed = 00:00:31 . Memory (MB): peak = 887.777 ; gain = 566.551
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:17 ; elapsed = 00:00:26 . Memory (MB): peak = 887.973 ; gain = 567.121
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Applying 'set_property' XDC Constraints
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:19 ; elapsed = 00:00:31 . Memory (MB): peak = 887.777 ; gain = 566.551
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:18 ; elapsed = 00:00:27 . Memory (MB): peak = 887.973 ; gain = 567.121
 ---------------------------------------------------------------------------------
 INFO: [Synth 8-4471] merging register 'instr_waitirq_reg' into 'instr_retirq_reg' [D:/AES final 2/aes_pure_rtl/rtl/picorv32.v:872]
 INFO: [Synth 8-4471] merging register 'instr_rdcycleh_reg' into 'instr_rdcycle_reg' [D:/AES final 2/aes_pure_rtl/rtl/picorv32.v:1081]
@@ -609,7 +609,7 @@ INFO: [Synth 8-3354] encoded FSM with state register 'state_reg' using encoding 
 ---------------------------------------------------------------------------------------------------
 INFO: [Synth 8-3354] encoded FSM with state register 'state_reg' using encoding 'sequential' in module 'uart_rx'
 ---------------------------------------------------------------------------------
-Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:23 ; elapsed = 00:00:35 . Memory (MB): peak = 887.777 ; gain = 566.551
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:21 ; elapsed = 00:00:30 . Memory (MB): peak = 887.973 ; gain = 567.121
 ---------------------------------------------------------------------------------
 
 Report RTL Partitions: 
@@ -1201,7 +1201,7 @@ WARNING: [Synth 8-3332] Sequential element (key_out_reg_rep[67]) is unused and w
 WARNING: [Synth 8-3332] Sequential element (key_out_reg_rep[66]) is unused and will be removed from module aes_key_expand.
 INFO: [Common 17-14] Message 'Synth 8-3332' appears 100 times and further instances of the messages will be disabled. Use the Tcl command set_msg_config to change the current settings.
 Block RAM u_imem/mem_reg originally specified as a Byte Wide Write Enable RAM cannot take advantage of ByteWide feature and is implemented with single write enable per RAM due to following reason.address width (14) is more than optimal threshold of 12. Implementing using BWWE will require more logic and timing would be suboptimalBlock RAM u_dmem/mem_reg originally specified as a Byte Wide Write Enable RAM cannot take advantage of ByteWide feature and is implemented with single write enable per RAM due to following reason.address width (13) is more than optimal threshold of 12. Implementing using BWWE will require more logic and timing would be suboptimal---------------------------------------------------------------------------------
-Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:55 ; elapsed = 00:01:16 . Memory (MB): peak = 887.777 ; gain = 566.551
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:49 ; elapsed = 00:01:03 . Memory (MB): peak = 887.973 ; gain = 567.121
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start ROM, RAM, DSP and Shift Register Reporting
@@ -1307,13 +1307,13 @@ Report RTL Partitions:
 Start Applying XDC Timing Constraints
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Applying XDC Timing Constraints : Time (s): cpu = 00:01:07 ; elapsed = 00:01:32 . Memory (MB): peak = 899.270 ; gain = 578.043
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:01:00 ; elapsed = 00:01:15 . Memory (MB): peak = 901.895 ; gain = 581.043
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Timing Optimization
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Timing Optimization : Time (s): cpu = 00:01:11 ; elapsed = 00:01:36 . Memory (MB): peak = 917.906 ; gain = 596.680
+Finished Timing Optimization : Time (s): cpu = 00:01:03 ; elapsed = 00:01:19 . Memory (MB): peak = 920.656 ; gain = 599.805
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start ROM, RAM, DSP and Shift Register Reporting
@@ -1372,7 +1372,7 @@ INFO: [Synth 8-4480] The timing for the instance u_dmem/mem_reg_2_1 (implemented
 INFO: [Synth 8-4480] The timing for the instance u_dmem/mem_reg_3_0 (implemented as a block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
 INFO: [Synth 8-4480] The timing for the instance u_dmem/mem_reg_3_1 (implemented as a block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
 ---------------------------------------------------------------------------------
-Finished Technology Mapping : Time (s): cpu = 00:01:17 ; elapsed = 00:01:44 . Memory (MB): peak = 1041.207 ; gain = 719.980
+Finished Technology Mapping : Time (s): cpu = 00:01:09 ; elapsed = 00:01:25 . Memory (MB): peak = 1045.230 ; gain = 724.379
 ---------------------------------------------------------------------------------
 
 Report RTL Partitions: 
@@ -1396,7 +1396,7 @@ Start Final Netlist Cleanup
 Finished Final Netlist Cleanup
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished IO Insertion : Time (s): cpu = 00:01:19 ; elapsed = 00:01:46 . Memory (MB): peak = 1041.207 ; gain = 719.980
+Finished IO Insertion : Time (s): cpu = 00:01:11 ; elapsed = 00:01:27 . Memory (MB): peak = 1045.230 ; gain = 724.379
 ---------------------------------------------------------------------------------
 
 Report Check Netlist: 
@@ -1409,7 +1409,7 @@ Report Check Netlist:
 Start Renaming Generated Instances
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Renaming Generated Instances : Time (s): cpu = 00:01:19 ; elapsed = 00:01:46 . Memory (MB): peak = 1041.207 ; gain = 719.980
+Finished Renaming Generated Instances : Time (s): cpu = 00:01:11 ; elapsed = 00:01:27 . Memory (MB): peak = 1045.230 ; gain = 724.379
 ---------------------------------------------------------------------------------
 
 Report RTL Partitions: 
@@ -1421,25 +1421,25 @@ Report RTL Partitions:
 Start Rebuilding User Hierarchy
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Rebuilding User Hierarchy : Time (s): cpu = 00:01:20 ; elapsed = 00:01:48 . Memory (MB): peak = 1041.207 ; gain = 719.980
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:01:12 ; elapsed = 00:01:28 . Memory (MB): peak = 1045.230 ; gain = 724.379
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Renaming Generated Ports
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Renaming Generated Ports : Time (s): cpu = 00:01:20 ; elapsed = 00:01:48 . Memory (MB): peak = 1041.207 ; gain = 719.980
+Finished Renaming Generated Ports : Time (s): cpu = 00:01:12 ; elapsed = 00:01:28 . Memory (MB): peak = 1045.230 ; gain = 724.379
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Handling Custom Attributes
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Handling Custom Attributes : Time (s): cpu = 00:01:21 ; elapsed = 00:01:48 . Memory (MB): peak = 1041.207 ; gain = 719.980
+Finished Handling Custom Attributes : Time (s): cpu = 00:01:13 ; elapsed = 00:01:28 . Memory (MB): peak = 1045.230 ; gain = 724.379
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Renaming Generated Nets
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Renaming Generated Nets : Time (s): cpu = 00:01:21 ; elapsed = 00:01:48 . Memory (MB): peak = 1041.207 ; gain = 719.980
+Finished Renaming Generated Nets : Time (s): cpu = 00:01:13 ; elapsed = 00:01:28 . Memory (MB): peak = 1045.230 ; gain = 724.379
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Writing Synthesis Report
@@ -1556,11 +1556,11 @@ Report Instance Areas:
 |58    |    u_tx                 |uart_tx                  |    59|
 +------+-------------------------+-------------------------+------+
 ---------------------------------------------------------------------------------
-Finished Writing Synthesis Report : Time (s): cpu = 00:01:21 ; elapsed = 00:01:48 . Memory (MB): peak = 1041.207 ; gain = 719.980
+Finished Writing Synthesis Report : Time (s): cpu = 00:01:13 ; elapsed = 00:01:29 . Memory (MB): peak = 1045.230 ; gain = 724.379
 ---------------------------------------------------------------------------------
 Synthesis finished with 0 errors, 0 critical warnings and 301 warnings.
-Synthesis Optimization Runtime : Time (s): cpu = 00:01:05 ; elapsed = 00:01:31 . Memory (MB): peak = 1041.207 ; gain = 328.996
-Synthesis Optimization Complete : Time (s): cpu = 00:01:21 ; elapsed = 00:01:49 . Memory (MB): peak = 1041.207 ; gain = 719.980
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:58 ; elapsed = 00:01:15 . Memory (MB): peak = 1045.230 ; gain = 332.988
+Synthesis Optimization Complete : Time (s): cpu = 00:01:13 ; elapsed = 00:01:29 . Memory (MB): peak = 1045.230 ; gain = 724.379
 INFO: [Project 1-571] Translating synthesized netlist
 INFO: [Netlist 29-17] Analyzing 1292 Unisim elements for replacement
 INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
@@ -1574,9 +1574,9 @@ INFO: [Project 1-111] Unisim Transformation Summary:
 INFO: [Common 17-83] Releasing license: Synthesis
 320 Infos, 342 Warnings, 0 Critical Warnings and 0 Errors encountered.
 synth_design completed successfully
-synth_design: Time (s): cpu = 00:01:25 ; elapsed = 00:01:55 . Memory (MB): peak = 1041.207 ; gain = 733.004
+synth_design: Time (s): cpu = 00:01:17 ; elapsed = 00:01:34 . Memory (MB): peak = 1045.230 ; gain = 737.289
 WARNING: [Constraints 18-5210] No constraint will be written out.
 INFO: [Common 17-1381] The checkpoint 'D:/AES final 2/aes_pure_rtl/aes_rtl/aes_rtl.runs/synth_1/soc_top.dcp' has been generated.
 INFO: [runtcl-4] Executing : report_utilization -file soc_top_utilization_synth.rpt -pb soc_top_utilization_synth.pb
-report_utilization: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.257 . Memory (MB): peak = 1041.207 ; gain = 0.000
-INFO: [Common 17-206] Exiting Vivado at Fri Apr  3 13:59:24 2026...
+report_utilization: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.193 . Memory (MB): peak = 1045.230 ; gain = 0.000
+INFO: [Common 17-206] Exiting Vivado at Sat Apr  4 10:13:04 2026...

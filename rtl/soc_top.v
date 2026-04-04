@@ -1,4 +1,4 @@
-// Pure RTL AES-128 SoC Top Level
+// Custom RTL AES-128 SoC Top Level
 // No Block Design, all wired manually.
 
 module soc_top (

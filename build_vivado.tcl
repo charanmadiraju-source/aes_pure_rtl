@@ -1,5 +1,5 @@
-# build_vivado.tcl - Automates Pure RTL Vivado Project Creation
-set project_name "soc_aes_pure_rtl"
+# build_vivado.tcl - Automates custom RTL Vivado project creation
+set project_name "soc_aes_custom_rtl"
 set project_dir "./vivado_proj"
 set part_name "xc7z020clg400-1"
 
@@ -38,6 +38,10 @@ add_files -fileset constrs_1 -norecurse ./constraints/soc.xdc
 # Add firmware memory initialization file
 add_files -norecurse ./mem/firmware.hex
 set_property file_type "Data Files" [get_files ./mem/firmware.hex]
+
+# Add simulation testbench
+add_files -fileset sim_1 -norecurse ./sim/tb_soc_top.v
+set_property top tb_soc_top [get_filesets sim_1]
 
 # Optional: Synthesis & Implementation (uncomment to run automatically)
 # launch_runs synth_1 -jobs 4
