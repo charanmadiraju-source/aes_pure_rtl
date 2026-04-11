@@ -30,15 +30,19 @@ def body(doc, text, space_after=6):
     p = doc.add_paragraph(text)
     p.paragraph_format.space_after = Pt(space_after)
     for r in p.runs:
-        r.font.name = "Calibri"; r.font.size = Pt(11)
+        r.font.name = "Calibri"
+        r.font.size = Pt(11)
     return p
 
 def bold_intro(doc, label, text):
     p = doc.add_paragraph()
     r1 = p.add_run(label)
-    r1.font.name = "Calibri"; r1.font.size = Pt(11); r1.bold = True
+    r1.font.name = "Calibri"
+    r1.font.size = Pt(11)
+    r1.bold = True
     r2 = p.add_run(text)
-    r2.font.name = "Calibri"; r2.font.size = Pt(11)
+    r2.font.name = "Calibri"
+    r2.font.size = Pt(11)
     p.paragraph_format.space_after = Pt(6)
 
 def code_block(doc, code, caption=None):
@@ -47,7 +51,8 @@ def code_block(doc, code, caption=None):
         cp.paragraph_format.space_after  = Pt(2)
         cp.paragraph_format.space_before = Pt(8)
         for r in cp.runs:
-            r.font.name = "Calibri"; r.font.size = Pt(10)
+            r.font.name = "Calibri"
+            r.font.size = Pt(10)
             r.font.bold = True
             r.font.color.rgb = RGBColor(0x44, 0x44, 0x44)
     p = doc.add_paragraph()
@@ -70,21 +75,25 @@ def add_table(doc, headers, rows, widths=None):
     t.style = "Table Grid"
     hr = t.rows[0]
     for i, h in enumerate(headers):
-        c = hr.cells[i]; c.text = h
+        c = hr.cells[i]
+        c.text = h
         c.paragraphs[0].runs[0].bold = True
         c.paragraphs[0].runs[0].font.name = "Calibri"
         c.paragraphs[0].runs[0].font.size = Pt(10)
         shd = OxmlElement("w:shd")
-        shd.set(qn("w:val"), "clear"); shd.set(qn("w:color"), "auto")
+        shd.set(qn("w:val"), "clear")
+        shd.set(qn("w:color"), "auto")
         shd.set(qn("w:fill"), "D9EAF7")
         c._tc.get_or_add_tcPr().append(shd)
     for ri, row in enumerate(rows):
         r = t.rows[ri + 1]
         for ci, val in enumerate(row):
-            c = r.cells[ci]; c.text = str(val)
+            c = r.cells[ci]
+            c.text = str(val)
             for para in c.paragraphs:
                 for run in para.runs:
-                    run.font.name = "Calibri"; run.font.size = Pt(10)
+                    run.font.name = "Calibri"
+                    run.font.size = Pt(10)
     if widths:
         for i, w in enumerate(widths):
             for row in t.rows: row.cells[i].width = Inches(w)
