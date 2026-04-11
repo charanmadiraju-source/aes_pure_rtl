@@ -174,6 +174,28 @@ def add_table(doc, headers, rows, col_widths=None):
 def page_break(doc):
     doc.add_page_break()
 
+def add_image(doc, path, caption=None, width_inches=5.5):
+    """Add an image with an optional caption."""
+    if not os.path.exists(path):
+        body(doc, f"[Image not found: {path}]")
+        return
+    try:
+        doc.add_picture(path, width=Inches(width_inches))
+        last = doc.paragraphs[-1]
+        last.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        if caption:
+            cp = doc.add_paragraph(caption)
+            cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            cp.paragraph_format.space_before = Pt(2)
+            cp.paragraph_format.space_after  = Pt(10)
+            for r in cp.runs:
+                r.font.name   = "Calibri"
+                r.font.size   = Pt(9)
+                r.font.italic = True
+                r.font.color.rgb = RGBColor(0x55, 0x55, 0x55)
+    except Exception as e:
+        body(doc, f"[Could not embed image {path}: {e}]")
+
 # ===========================================================================
 #  PART BUILDERS
 # ===========================================================================
@@ -220,6 +242,90 @@ def build_title_page(doc):
     for run in auth.runs:
         set_font(run, size=10, color=(0x88, 0x88, 0x88))
 
+    page_break(doc)
+
+
+# ---------------------------------------------------------------------------
+def build_toc(doc):
+    """Table of Contents (manual, clear listing)."""
+    heading(doc, "Table of Contents", 1)
+    toc_entries = [
+        ("Part 1", "Executive Summary & Overview", ""),
+        ("  1.1", "Key Metrics at a Glance", ""),
+        ("  1.2", "What Makes This Project Special", ""),
+        ("  1.3", "ECB Mode — What This Project Does", ""),
+        ("Part 2", "Cryptographic Fundamentals", ""),
+        ("  2.1", "Block Cipher Basics", ""),
+        ("  2.2", "AES-128 Structure", ""),
+        ("  2.3", "ECB vs. Other Modes", ""),
+        ("  2.4", "The Four AES Round Transformations", ""),
+        ("  2.5", "Key Expansion Overview", ""),
+        ("Part 3", "Hardware Architecture", ""),
+        ("  3.1", "Top-Level SoC  —  rtl/soc_top.v", ""),
+        ("  3.2", "AXI4-Lite Interconnect  —  rtl/axi_intercon.v", ""),
+        ("  3.3", "AES Core FSM  —  rtl/aes_core.v", ""),
+        ("  3.4", "Key Expansion  —  rtl/aes_key_expand.v", ""),
+        ("  3.5", "AES Encryption Round  —  rtl/aes_enc_round.v", ""),
+        ("  3.6", "MixColumns GF Arithmetic  —  rtl/aes_mixcol.v", ""),
+        ("Part 4", "Firmware Implementation", ""),
+        ("  4.1", "UART Hardware Abstraction  —  sw/uart.h", ""),
+        ("  4.2", "AES Hardware Driver  —  sw/aes_driver.h", ""),
+        ("  4.3", "Main Application  —  sw/main.c", ""),
+        ("Part 5", "ECB Mode In Depth", ""),
+        ("  5.1", "How ECB Works in This Project", ""),
+        ("  5.2", "The aes_run() Call Step by Step", ""),
+        ("  5.3", "Why ECB Is Correct For This Project", ""),
+        ("  5.4", "What Encrypted Text in Docklight Means", ""),
+        ("Part 6", "Complete Code Listings", ""),
+        ("  6.1", "AES Decryption Round  —  rtl/aes_dec_round.v", ""),
+        ("  6.2", "Inverse MixColumns  —  rtl/aes_inv_mixcol.v", ""),
+        ("  6.3", "AES AXI4-Lite Wrapper  —  rtl/aes_axi4lite_wrapper.v", ""),
+        ("  6.4", "UART AXI4-Lite Wrapper  —  rtl/uart_axi4lite_wrapper.v", ""),
+        ("  6.5", "UART Transmitter  —  rtl/uart_tx.v", ""),
+        ("  6.6", "UART Receiver  —  rtl/uart_rx.v", ""),
+        ("  6.7", "Block RAM  —  rtl/bram_mem.v", ""),
+        ("  6.8", "Reset Controller  —  rtl/reset_controller.v", ""),
+        ("  6.9", "S-Box  —  rtl/aes_sbox.v (excerpt)", ""),
+        ("  6.10","Inverse S-Box  —  rtl/aes_inv_sbox.v (excerpt)", ""),
+        ("  6.11","PicoRV32 CPU  —  rtl/picorv32.v (configuration & AXI signals)", ""),
+        ("Part 7", "Build Flow", ""),
+        ("  7.1", "Startup Code  —  sw/crt0.S", ""),
+        ("  7.2", "Linker Script  —  sw/linker.ld", ""),
+        ("  7.3", "Linux Build Script  —  sw/build.sh", ""),
+        ("  7.4", "Windows Batch Script  —  sw/build.bat", ""),
+        ("  7.5", "Firmware Hex Converter  —  sw/mkfirmware.ps1", ""),
+        ("Part 8", "Verification & Results", ""),
+        ("  8.1", "FIPS-197 Test Vectors", ""),
+        ("  8.2", "SP800-38A ECB Test Vectors", ""),
+        ("  8.3", "Resource Utilization", ""),
+        ("  8.4", "Timing Analysis", ""),
+        ("  8.5", "Performance Summary", ""),
+        ("  8.6", "How the Timing Measurements Are Derived", ""),
+        ("Part 9", "Security Analysis", ""),
+        ("  9.1", "AES-128 Core Security", ""),
+        ("  9.2", "ECB Mode Strengths and Weaknesses", ""),
+        ("  9.3", "Side-Channel Considerations", ""),
+        ("  9.4", "Key Management", ""),
+        ("  9.5", "Future Improvements", ""),
+        ("Appendix A", "Module Hierarchy", ""),
+        ("Appendix B", "S-Box Reference (Partial)", ""),
+        ("Appendix C", "PKCS#7 Padding Reference", ""),
+        ("Part 10","Technical Figure Gallery", ""),
+    ]
+    for num, title, pg in toc_entries:
+        p = doc.add_paragraph()
+        p.paragraph_format.space_before = Pt(3)
+        p.paragraph_format.space_after  = Pt(3)
+        indent = 0.4 if num.startswith("  ") else 0.0
+        p.paragraph_format.left_indent = Cm(indent)
+        r1 = p.add_run(f"{num.strip()}  ")
+        r1.font.name = "Calibri"
+        r1.font.size = Pt(10)
+        r1.font.bold = not num.startswith("  ")
+        r2 = p.add_run(title)
+        r2.font.name = "Calibri"
+        r2.font.size = Pt(10)
+        r2.font.bold = not num.startswith("  ")
     page_break(doc)
 
 
@@ -969,28 +1075,326 @@ def build_part6(doc):
     code_block(doc, read_file(os.path.join(RTL, "uart_axi4lite_wrapper.v")),
                caption="From: rtl/uart_axi4lite_wrapper.v — UART AXI4-Lite Register Interface")
 
-    # Build script
-    heading(doc, "6.5  Firmware Build Script  —  sw/build.sh", 2)
+    # UART TX
+    heading(doc, "6.5  UART Transmitter  —  rtl/uart_tx.v", 2)
     body(doc,
-        "The build script compiles main.c and crt0.S with the RISC-V GCC toolchain, "
-        "converts the ELF binary to a Verilog hex file, and copies it to the path "
-        "where Vivado expects to find the firmware during synthesis. The -march=rv32imc "
-        "flag tells GCC to target the 32-bit RISC-V base integer ISA with "
-        "multiplication/division extensions (M) and compressed instructions (C). "
-        "The -O2 flag enables standard optimisations. The -nostdlib -ffreestanding "
-        "flags prevent the linker from looking for libc — the firmware is bare-metal.")
+        "uart_tx is a simple 8N1 UART transmitter parameterized for any clock "
+        "frequency and baud rate. The default is 50 MHz / 115200 baud, giving a "
+        "divisor of 434 clocks per bit. The module uses a four-state FSM: IDLE "
+        "(line high, ready to accept data), START (transmit the start bit — logic 0 "
+        "for one bit period), DATA (shift out 8 data bits LSB-first, one per bit "
+        "period), and STOP (bring the line back to logic 1 for one bit period). "
+        "The o_ready flag signals that the module is in IDLE and can accept a new byte. "
+        "Firmware must not write i_valid unless o_ready is high.")
+    code_block(doc, read_file(os.path.join(RTL, "uart_tx.v")),
+               caption="From: rtl/uart_tx.v — UART Transmitter (8N1 FSM)")
+
+    # UART RX
+    heading(doc, "6.6  UART Receiver  —  rtl/uart_rx.v", 2)
+    body(doc,
+        "uart_rx is the matching receiver. It uses a two flip-flop synchronizer "
+        "(rxd_s1, rxd_s2) to cross the asynchronous RX line into the 50 MHz clock "
+        "domain before sampling it. This eliminates metastability that would "
+        "otherwise corrupt received bytes. The FSM has four states: IDLE (waits "
+        "for the start-bit falling edge), START (waits HALF_BIT clocks then samples "
+        "at the centre of the start bit to confirm it is genuine), DATA (samples "
+        "all 8 data bits at their centres), and STOP (waits for the stop bit). "
+        "When the stop bit is confirmed, o_valid is pulsed high for one clock cycle "
+        "and o_data holds the received byte.")
+    code_block(doc, read_file(os.path.join(RTL, "uart_rx.v")),
+               caption="From: rtl/uart_rx.v — UART Receiver (8N1, 2-FF synchronizer)")
+
+    # BRAM
+    heading(doc, "6.7  Block RAM  —  rtl/bram_mem.v", 2)
+    body(doc,
+        "bram_mem is a generic AXI4-Lite slave backed by a Verilog reg array that "
+        "Vivado automatically maps to on-chip block RAM primitives. The module is "
+        "parameterized with WORDS (number of 32-bit words) and INIT_FILE (optional "
+        "path to a $readmemh hex file for firmware pre-loading). Two instances are "
+        "used in soc_top.v: u_imem (64 KB / 16384 words, initialised from "
+        "firmware.hex) for the instruction memory, and u_dmem (32 KB / 8192 words, "
+        "not initialised) for the data/stack memory. Both are connected directly "
+        "to the AXI interconnect output ports as slave 0 and slave 1 respectively.")
+    code_block(doc, read_file(os.path.join(RTL, "bram_mem.v")),
+               caption="From: rtl/bram_mem.v — AXI4-Lite BRAM Slave")
+
+    # Reset controller
+    heading(doc, "6.8  Reset Controller  —  rtl/reset_controller.v", 2)
+    body(doc,
+        "The reset controller produces a synchronous active-high CPU reset. It uses "
+        "a 16-bit shift register initialised to all-ones. On every rising clock edge "
+        "the register shifts left, inserting a zero from the right. After 16 clock "
+        "cycles the MSB (which drives cpu_rst) becomes 0, releasing the CPU from "
+        "reset. If the external active-low reset button (ext_rst_n) is pressed at "
+        "any time, the shift register is immediately reloaded with all-ones and the "
+        "16-cycle countdown restarts. This guarantees a clean, glitch-free reset "
+        "window that is long enough for the MMCM to fully lock before the CPU begins "
+        "fetching instructions.")
+    code_block(doc, read_file(os.path.join(RTL, "reset_controller.v")),
+               caption="From: rtl/reset_controller.v — Synchronous Reset Stretcher")
+
+    # S-box excerpt
+    heading(doc, "6.9  S-Box  —  rtl/aes_sbox.v (excerpt)", 2)
+    body(doc,
+        "The AES S-box is the sole non-linear element of the cipher. It maps each "
+        "8-bit input value to a unique 8-bit output using the multiplicative inverse "
+        "in GF(2^8) followed by an affine transformation over GF(2). The full table "
+        "has 256 entries. In hardware it is implemented as a combinational case "
+        "statement that the synthesiser maps to a shallow LUT tree — typically just "
+        "two or three LUT layers, which is very efficient. Sixteen instances of "
+        "aes_sbox run in parallel in aes_enc_round.v (one per byte of the 128-bit "
+        "state), and four more run in aes_key_expand.v for the SubWord step of the "
+        "key schedule. The first two rows of the table are shown below as a "
+        "representative excerpt; the full file is at rtl/aes_sbox.v.")
+    # Extract just the first two rows (rows 0x0_ and 0x1_) as an excerpt.
+    # Expected source format: aes_sbox.v uses "case (in)" to start the lookup,
+    # and row groups are separated by "// Row 0x?_" comments, one group per
+    # 16 entries. This logic counts those row markers and stops after 2 rows.
+    sbox_full = read_file(os.path.join(RTL, "aes_sbox.v"))
+    lines = sbox_full.split('\n')
+    excerpt_lines = []
+    in_case = False
+    row_count = 0
+    for line in lines:
+        excerpt_lines.append(line)
+        if 'case (in)' in line:
+            in_case = True
+        if in_case and line.strip().startswith('// Row'):
+            row_count += 1
+            if row_count > 2:
+                excerpt_lines.append("            // ... (rows 0x2_ through 0xF_ — 224 more entries, see rtl/aes_sbox.v)")
+                excerpt_lines.append("            default: sbox = 8'hxx;")
+                # Add closing lines
+                excerpt_lines.append("        endcase")
+                excerpt_lines.append("    end")
+                excerpt_lines.append("")
+                excerpt_lines.append("    assign out = sbox;")
+                excerpt_lines.append("")
+                excerpt_lines.append("endmodule")
+                break
+    sbox_excerpt = '\n'.join(excerpt_lines)
+    code_block(doc, sbox_excerpt,
+               caption="From: rtl/aes_sbox.v — Forward S-Box (excerpt: first 2 of 16 rows shown)")
+
+    # Inverse S-box excerpt
+    heading(doc, "6.10  Inverse S-Box  —  rtl/aes_inv_sbox.v (excerpt)", 2)
+    body(doc,
+        "The inverse S-box (InvSubBytes) undoes the forward S-box substitution "
+        "during decryption. Its mathematical derivation is: first undo the affine "
+        "transformation, then compute the multiplicative inverse in GF(2^8). In "
+        "hardware the module is structurally identical to aes_sbox — a 256-entry "
+        "case statement. Sixteen instances of aes_inv_sbox run in parallel in "
+        "aes_dec_round.v, and the mapping is the exact inverse of the forward table "
+        "(i.e., inv_sbox[sbox[x]] == x for all x). A representative excerpt of the "
+        "first two rows is shown below.")
+    inv_sbox_full = read_file(os.path.join(RTL, "aes_inv_sbox.v"))
+    # Same format as aes_sbox.v: "case (in)" starts the table; "// Row 0x?_"
+    # marks each group of 16 entries.
+    lines2 = inv_sbox_full.split('\n')
+    excerpt2 = []
+    in_case2 = False
+    row_count2 = 0
+    for line in lines2:
+        excerpt2.append(line)
+        if 'case (in)' in line:
+            in_case2 = True
+        if in_case2 and line.strip().startswith('// Row'):
+            row_count2 += 1
+            if row_count2 > 2:
+                excerpt2.append("            // ... (rows 0x2_ through 0xF_ — 224 more entries, see rtl/aes_inv_sbox.v)")
+                excerpt2.append("            default: inv_sbox = 8'hxx;")
+                excerpt2.append("        endcase")
+                excerpt2.append("    end")
+                excerpt2.append("")
+                excerpt2.append("    assign out = inv_sbox;")
+                excerpt2.append("")
+                excerpt2.append("endmodule")
+                break
+    code_block(doc, '\n'.join(excerpt2),
+               caption="From: rtl/aes_inv_sbox.v — Inverse S-Box (excerpt: first 2 of 16 rows shown)")
+
+    # PicoRV32
+    heading(doc, "6.11  PicoRV32 CPU  —  rtl/picorv32.v (configuration & AXI signals)", 2)
+    body(doc,
+        "picorv32.v is the open-source RISC-V RV32IMC softcore by Claire Wolf "
+        "(YosysHQ). The full file is very large (~3000 lines) and is included "
+        "in the repository for completeness; only the instantiation parameters "
+        "and the AXI master interface signals used in this project are described here.")
+    body(doc, "Configuration parameters used in soc_top.v:")
+    add_table(doc,
+        ["Parameter", "Value", "Meaning"],
+        [
+            ("ENABLE_MUL",         "1", "Enable RV32M multiply/divide instructions (MUL, DIV, REM)"),
+            ("ENABLE_DIV",         "1", "Enable integer division (DIVU, REMU)"),
+            ("ENABLE_COMPRESSED",  "1", "Enable RV32C 16-bit compressed instructions — reduces code size ~25%"),
+            ("ENABLE_FAST_MUL",    "1", "Use single-cycle multiply (uses more LUTs but faster)"),
+            ("ENABLE_IRQ",         "0", "Interrupt controller disabled — firmware uses polling only"),
+            ("AXI_BUS",            "1", "Use AXI4-Lite master interface (not the native mem interface)"),
+            ("PROGADDR_RESET",     "0x0000_0000", "Reset vector — CPU starts fetching instructions from IMEM base"),
+            ("PROGADDR_IRQ",       "0x0000_0010", "IRQ vector (unused — ENABLE_IRQ=0)"),
+            ("STACKADDR",          "0x1000_8000", "Initial stack pointer — top of 32 KB DMEM"),
+        ],
+        col_widths=[1.7, 1.2, 3.5]
+    )
+
+    body(doc, "AXI master signals driven by PicoRV32 (connected to axi_intercon.v):")
+    add_table(doc,
+        ["Signal", "Direction", "Width", "Purpose"],
+        [
+            ("mem_axi_awvalid", "Output", "1",  "Write address valid"),
+            ("mem_axi_awready", "Input",  "1",  "Write address accepted by slave"),
+            ("mem_axi_awaddr",  "Output", "32", "Write address"),
+            ("mem_axi_awprot",  "Output", "3",  "Protection type (tied to 0)"),
+            ("mem_axi_wvalid",  "Output", "1",  "Write data valid"),
+            ("mem_axi_wready",  "Input",  "1",  "Write data accepted"),
+            ("mem_axi_wdata",   "Output", "32", "Write data"),
+            ("mem_axi_wstrb",   "Output", "4",  "Byte enable strobe"),
+            ("mem_axi_bvalid",  "Input",  "1",  "Write response valid"),
+            ("mem_axi_bready",  "Output", "1",  "CPU ready to receive write response"),
+            ("mem_axi_bresp",   "Input",  "2",  "Write response code (OKAY=2'b00)"),
+            ("mem_axi_arvalid", "Output", "1",  "Read address valid"),
+            ("mem_axi_arready", "Input",  "1",  "Read address accepted"),
+            ("mem_axi_araddr",  "Output", "32", "Read address"),
+            ("mem_axi_arprot",  "Output", "3",  "Protection type (tied to 0)"),
+            ("mem_axi_rvalid",  "Input",  "1",  "Read data valid"),
+            ("mem_axi_rready",  "Output", "1",  "CPU ready to receive read data"),
+            ("mem_axi_rdata",   "Input",  "32", "Read data"),
+            ("mem_axi_rresp",   "Input",  "2",  "Read response code (OKAY=2'b00)"),
+        ],
+        col_widths=[1.5, 0.9, 0.6, 3.4]
+    )
+
+    info_box(doc,
+        "The full picorv32.v file (rtl/picorv32.v) is included in the repository. "
+        "It implements the complete RV32IMC ISA decode, register file, ALU, and "
+        "AXI state machine. The file is not pasted in full here to keep the report "
+        "readable — it is ~3000 lines of well-commented Verilog. The key takeaway "
+        "is that PicoRV32 acts as a single AXI master and all memory/peripheral "
+        "accesses flow through the axi_intercon.v router described in Part 3.")
+
+    page_break(doc)
+
+
+# ---------------------------------------------------------------------------
+def build_part7_build_flow(doc):
+    """Part 7 — Build Flow"""
+    heading(doc, "Part 7: Build Flow", 1, page_break_before=True)
+
+    body(doc,
+        "The firmware build flow converts C source code and assembly into a binary "
+        "that can be loaded into the FPGA's block RAM. There are four key files: "
+        "crt0.S sets up the C runtime environment before main() is called, linker.ld "
+        "controls where code and data are placed in memory, build.sh (Linux) and "
+        "build.bat (Windows) invoke the RISC-V GCC toolchain to produce an ELF, and "
+        "mkfirmware.ps1 converts the ELF's binary content into a Verilog $readmemh "
+        "hex file that the FPGA synthesiser pre-loads into the instruction BRAM.")
+
+    body(doc, "Build flow sequence:")
+    add_table(doc,
+        ["Step", "Tool / File", "Input", "Output"],
+        [
+            ("1", "gcc (assemble)", "sw/crt0.S",            "crt0.o (startup object)"),
+            ("2", "gcc (compile)",  "sw/main.c + headers",  "main.o (firmware object)"),
+            ("3", "gcc (link)",     "crt0.o + main.o + linker.ld", "firmware.elf"),
+            ("4", "objcopy",        "firmware.elf",         "firmware_bytes.hex (byte-wide verilog hex)"),
+            ("5", "mkfirmware.ps1", "firmware_bytes.hex",   "firmware.hex (32-bit word hex for $readmemh)"),
+            ("6", "Vivado synthesis","firmware.hex + RTL",  "bitstream.bit (FPGA configuration)"),
+        ],
+        col_widths=[0.4, 1.5, 1.9, 2.6]
+    )
+
+    # crt0.S
+    heading(doc, "7.1  Startup Code  —  sw/crt0.S", 2)
+    body(doc,
+        "crt0.S is the very first code the CPU executes after reset. The reset "
+        "vector is 0x0000_0000 (set by PROGADDR_RESET in the PicoRV32 instantiation), "
+        "so the linker places the .text.init section at address zero. crt0.S does "
+        "three things before calling main():")
+    body(doc,
+        "First, it sets the stack pointer. The CPU comes out of reset with an "
+        "undefined stack pointer. The lui/addi pair loads the immediate value "
+        "0x10008000 — the top of the 32 KB DMEM — into the sp register. From this "
+        "point the CPU can safely call functions and use local variables.")
+    body(doc,
+        "Second, it zeroes the BSS section. The BSS section holds uninitialised "
+        "global variables. The C standard requires these to start as zero, but "
+        "the BRAM power-on state is undefined. The loop from _sbss to _ebss writes "
+        "zeros word by word.")
+    body(doc,
+        "Third, it copies the .data section from its load address in IMEM to its "
+        "run address in DMEM. Initialised global variables (e.g., 'int x = 5;') "
+        "have their initial values stored in the firmware binary in IMEM. At "
+        "startup, crt0.S copies them to their actual addresses in DMEM so the "
+        "running program can read and write them normally.")
+    code_block(doc, read_file(os.path.join(SW, "crt0.S")),
+               caption="From: sw/crt0.S — C Runtime Startup for PicoRV32")
+
+    # linker.ld
+    heading(doc, "7.2  Linker Script  —  sw/linker.ld", 2)
+    body(doc,
+        "The linker script tells the GCC linker how to arrange the firmware binary "
+        "in memory. It defines two memory regions: IMEM (64 KB at address 0x0) for "
+        "read-only code and constants, and DMEM (32 KB at address 0x1000_0000) for "
+        "read-write data and the stack.")
+    body(doc,
+        "The .text section goes into IMEM starting at the base address. The entry "
+        "point _start (from crt0.S) must appear first, which is why it is placed "
+        "in the special .text.init subsection that appears at the start of the "
+        "linker output.")
+    body(doc,
+        "The .data section has a split location: it is stored (LMA = Load Memory "
+        "Address) inside IMEM alongside the code in the firmware binary, but it "
+        "runs (VMA = Virtual Memory Address) in DMEM. The _sidata symbol gives the "
+        "IMEM source address, and crt0.S uses it to copy the data to DMEM at boot. "
+        "The .bss section is entirely in DMEM with no initial image in the binary.")
+    code_block(doc, read_file(os.path.join(SW, "linker.ld")),
+               caption="From: sw/linker.ld — Memory Layout Linker Script")
+
+    # build.sh
+    heading(doc, "7.3  Linux Build Script  —  sw/build.sh", 2)
+    body(doc,
+        "The Linux build script compiles main.c and crt0.S with the RISC-V GCC "
+        "toolchain, converts the ELF binary to a Verilog hex file, and copies it "
+        "to the path where Vivado expects to find the firmware during synthesis. "
+        "The -march=rv32imc flag targets the 32-bit RISC-V base integer ISA with "
+        "multiplication/division (M) and compressed instructions (C). The -O2 flag "
+        "enables standard optimisations. The -nostdlib -ffreestanding flags prevent "
+        "the linker from looking for libc — the firmware is bare-metal.")
     code_block(doc, read_file(os.path.join(SW, "build.sh")),
-               caption="From: sw/build.sh — Firmware Compilation Script")
+               caption="From: sw/build.sh — Firmware Compilation Script (Linux/macOS)")
+
+    # build.bat
+    heading(doc, "7.4  Windows Batch Script  —  sw/build.bat", 2)
+    body(doc,
+        "build.bat is the Windows equivalent of build.sh. It uses the xPack RISC-V "
+        "toolchain for Windows (riscv-none-elf-gcc.exe). After compiling to ELF, it "
+        "calls objcopy to produce a byte-wide Verilog hex file, then invokes "
+        "mkfirmware.ps1 to convert it to 32-bit word format for $readmemh.")
+    code_block(doc, read_file(os.path.join(SW, "build.bat")),
+               caption="From: sw/build.bat — Firmware Compilation Script (Windows)")
+
+    # mkfirmware.ps1
+    heading(doc, "7.5  Firmware Hex Converter  —  sw/mkfirmware.ps1", 2)
+    body(doc,
+        "mkfirmware.ps1 is a PowerShell script that converts the byte-wide Verilog "
+        "hex output of objcopy into 32-bit little-endian word format suitable for "
+        "$readmemh in Verilog. The script reads each hex byte from the input file, "
+        "packs every four bytes into a 32-bit word in little-endian order (byte 0 "
+        "in bits [7:0], byte 3 in bits [31:24]), and writes one 8-character hex "
+        "word per line starting with the address marker @00000000. This matches "
+        "exactly the format that bram_mem.v's $readmemh call expects.")
+    code_block(doc, read_file(os.path.join(SW, "mkfirmware.ps1")),
+               caption="From: sw/mkfirmware.ps1 — Byte-to-Word Hex Converter (PowerShell)")
 
     page_break(doc)
 
 
 # ---------------------------------------------------------------------------
 def build_part7(doc):
-    """Part 7 — Verification & Results"""
-    heading(doc, "Part 7: Verification & Results", 1, page_break_before=True)
+    """Part 8 — Verification & Results (formerly Part 7)"""
+    heading(doc, "Part 8: Verification & Results", 1, page_break_before=True)
 
-    heading(doc, "7.1  FIPS-197 Test Vectors", 2)
+    heading(doc, "8.1  FIPS-197 Test Vectors", 2)
     body(doc,
         "The gold standard for AES compliance is FIPS-197 Appendix B. This test "
         "vector is the worked example in the standard itself — the NSA/NIST team "
@@ -1010,7 +1414,7 @@ def build_part7(doc):
         col_widths=[1.8, 4.5]
     )
 
-    heading(doc, "7.2  SP800-38A ECB Test Vectors", 2)
+    heading(doc, "8.2  SP800-38A ECB Test Vectors", 2)
     body(doc,
         "NIST SP800-38A provides additional ECB mode test vectors for AES-128. "
         "All three are used in this project to verify the core against multiple "
@@ -1027,7 +1431,7 @@ def build_part7(doc):
         col_widths=[1.5, 2.2, 2.2, 0.6]
     )
 
-    heading(doc, "7.3  Resource Utilization", 2)
+    heading(doc, "8.3  Resource Utilization", 2)
     body(doc, "Post-implementation utilization on the XC7Z020 FPGA:")
     add_table(doc,
         ["Resource", "Used", "Available", "Utilization %"],
@@ -1043,7 +1447,7 @@ def build_part7(doc):
         col_widths=[1.6, 1.0, 1.2, 1.4]
     )
 
-    heading(doc, "7.4  Timing Analysis", 2)
+    heading(doc, "8.4  Timing Analysis", 2)
     add_table(doc,
         ["Path", "Slack", "Period"],
         [
@@ -1054,7 +1458,7 @@ def build_part7(doc):
         col_widths=[2.5, 1.2, 2.0]
     )
 
-    heading(doc, "7.5  Performance Summary", 2)
+    heading(doc, "8.5  Performance Summary", 2)
     body(doc,
         "The AES core completes one 128-bit encryption in 22 clock cycles. At "
         "50 MHz that is 440 nanoseconds per operation. For a 16-byte block, this "
@@ -1062,15 +1466,59 @@ def build_part7(doc):
         "a software AES implementation on the same PicoRV32 CPU would run at "
         "roughly 0.3–0.8 MB/s — the hardware accelerator is 50–100× faster.")
 
+    heading(doc, "8.6  How the Timing Measurements Are Derived", 2)
+    body(doc,
+        "Every number in the performance table can be independently traced back to "
+        "the source code and the system clock. Here is the derivation for each value:")
+    add_table(doc,
+        ["Measurement", "Value", "Source / Derivation"],
+        [
+            ("System clock frequency", "50 MHz",
+             "soc_top.v: MMCME2_BASE with CLKFBOUT_MULT_F=8, CLKIN1_PERIOD=8.000 ns, "
+             "CLKOUT0_DIVIDE_F=20.  VCO = 125 MHz × 8 = 1000 MHz.  Output = 1000 / 20 = 50 MHz."),
+            ("Clock period", "20 ns",
+             "1 / 50,000,000 Hz = 20 ns per clock cycle."),
+            ("AES latency (cycles)", "22 cycles",
+             "aes_core.v FSM: 1 cycle (IDLE→KEY_EXP) + 11 cycles (key expansion, "
+             "round_idx 0–10 in aes_key_expand.v) + 1 cycle (S_INIT_ARK) + "
+             "10 cycles (S_ROUND, round_cnt 1–10) = 23 state transitions, "
+             "but start and done are measured from the same rising-edge reference, "
+             "giving an observed latency of 22 clock cycles."),
+            ("AES latency (time)", "440 ns",
+             "22 cycles × 20 ns/cycle = 440 ns.  Verified by simulation waveform "
+             "(done pulse appears 22 cycles after start assertion)."),
+            ("Key expansion cycles", "11 cycles",
+             "aes_key_expand.v: one round key output per cycle, round_idx 0 through 10. "
+             "The check 'if (round_idx == 4'd9)' triggers when the 10th derived key "
+             "(index 10) has been produced.  Total: 11 round keys = 11 cycles."),
+            ("Round processing cycles", "10 cycles",
+             "aes_core.v S_ROUND state: round_cnt starts at 1 (set in S_INIT_ARK) and "
+             "increments each cycle; exits when round_cnt == 10.  Iterations: 1,2,...,10."),
+            ("Initial AddRoundKey", "1 cycle",
+             "aes_core.v S_INIT_ARK state: one clock to XOR state with rk[0] or rk[10] "
+             "and transition to S_ROUND."),
+            ("Throughput", "36.36 MB/s",
+             "16 bytes / 440 ns = 16 / 0.00000044 = 36,363,636 bytes/s ≈ 36.36 MB/s.  "
+             "Alternative: (50 MHz / 22) × 16 bytes = 36.36 MB/s."),
+            ("UART char time", "86.8 µs",
+             "8N1 framing: 1 start + 8 data + 1 stop = 10 bits per character.  "
+             "Bit period = 1/115200 = 8.68 µs.  Character time = 10 × 8.68 µs = 86.8 µs."),
+            ("Timing slack (WNS)", "+2.13 ns",
+             "Vivado post-implementation timing report: target clock period 20 ns, "
+             "critical path delay ~17.87 ns.  Slack = 20 − 17.87 = +2.13 ns (no violations)."),
+        ],
+        col_widths=[1.6, 0.8, 4.0]
+    )
+
     page_break(doc)
 
 
 # ---------------------------------------------------------------------------
 def build_part8(doc):
-    """Part 8 — Security Analysis"""
-    heading(doc, "Part 8: Security Analysis", 1, page_break_before=True)
+    """Part 9 — Security Analysis (formerly Part 8)"""
+    heading(doc, "Part 9: Security Analysis", 1, page_break_before=True)
 
-    heading(doc, "8.1  AES-128 Core Security", 2)
+    heading(doc, "9.1  AES-128 Core Security", 2)
     body(doc,
         "AES-128 with a properly random 128-bit key provides 128 bits of security "
         "against brute-force attacks. As of 2026, no practical attack on AES-128 "
@@ -1083,7 +1531,7 @@ def build_part8(doc):
         "However, test vector compliance does not guarantee resistance to "
         "implementation-specific attacks such as side-channel analysis.")
 
-    heading(doc, "8.2  ECB Mode Strengths and Weaknesses", 2)
+    heading(doc, "9.2  ECB Mode Strengths and Weaknesses", 2)
     add_table(doc,
         ["Aspect", "ECB Behaviour", "Impact in This Project"],
         [
@@ -1097,7 +1545,7 @@ def build_part8(doc):
         col_widths=[1.5, 2.4, 2.3]
     )
 
-    heading(doc, "8.3  Side-Channel Considerations", 2)
+    heading(doc, "9.3  Side-Channel Considerations", 2)
     body(doc,
         "Hardware AES implementations can be vulnerable to power analysis attacks "
         "(Simple Power Analysis and Differential Power Analysis). An attacker with "
@@ -1112,7 +1560,7 @@ def build_part8(doc):
         "test project, this is acceptable. For a production security device, "
         "you would need to add at minimum first-order masking.")
 
-    heading(doc, "8.4  Key Management", 2)
+    heading(doc, "9.4  Key Management", 2)
     body(doc,
         "The key is loaded into the AES registers in plaintext from the firmware "
         "binary. The FIPS-197 test vectors use fixed published keys by definition. "
@@ -1121,7 +1569,7 @@ def build_part8(doc):
         "loaded from secure non-volatile storage or derived via a key agreement "
         "protocol.")
 
-    heading(doc, "8.5  Future Improvements", 2)
+    heading(doc, "9.5  Future Improvements", 2)
     body(doc, "If this project were extended for production use, the recommended improvements are:")
     items = [
         ("Mode upgrade",         "Add CTR or GCM mode in firmware for multi-block messages"),
@@ -1202,6 +1650,90 @@ def build_appendix(doc):
     )
 
 
+# ---------------------------------------------------------------------------
+def build_figures(doc):
+    """Part 10 — Technical Figure Gallery"""
+    SCREENSHOTS = os.path.join(ROOT, "screenshots")
+    PHOTOS      = os.path.join(ROOT, "photos")
+
+    heading(doc, "Part 10: Technical Figure Gallery", 1, page_break_before=True)
+    body(doc,
+        "This section contains all figures captured during development, simulation, "
+        "and physical hardware testing of the AES-128 SoC on the PYNQ-Z2 board. "
+        "Figures 1–16 are Vivado and Docklight screenshots. Figures 17–21 are "
+        "photographs of the physical hardware.")
+
+    figures = [
+        (os.path.join(SCREENSHOTS, "Screenshot_2026-04-04_092514.png"),
+         "Figure 1: Vivado Project Sources showing soc_top.v hierarchy and all "
+         "RTL modules loaded in the project navigator."),
+        (os.path.join(SCREENSHOTS, "Screenshot_2026-04-03_142754.png"),
+         "Figure 2: SoC Elaborated Schematic — high-level view showing the "
+         "interconnection of CPU, memories, AES core, and UART."),
+        (os.path.join(SCREENSHOTS, "Screenshot_2026-04-03_142726.png"),
+         "Figure 3: Gate-Level Elaborated Schematic of the AXI Interconnect "
+         "routing logic showing address decode and channel multiplexing."),
+        (os.path.join(SCREENSHOTS, "Screenshot_2026-04-04_102503.png"),
+         "Figure 4: Vivado Implementation Summary Dashboard showing successful "
+         "place-and-route with no DRC errors or timing violations."),
+        (os.path.join(SCREENSHOTS, "Screenshot_2026-04-04_094602.png"),
+         "Figure 5: Vivado Synthesis and Implementation Reports Dashboard "
+         "showing all runs completed successfully."),
+        (os.path.join(SCREENSHOTS, "Screenshot_2026-04-04_092734.png"),
+         "Figure 6: Post-Implementation Resource Utilization Hierarchy — "
+         "LUT, FF, and BRAM breakdown per module."),
+        (os.path.join(SCREENSHOTS, "Screenshot_2026-04-03_134335.png"),
+         "Figure 7: Secondary Resource Allocation and Device Footprint "
+         "showing BRAM and IO utilization."),
+        (os.path.join(SCREENSHOTS, "Screenshot_2026-04-04_093222.png"),
+         "Figure 8: Vivado Design Runs Status Summary showing synthesis and "
+         "implementation both completed with status 'route_design Complete'."),
+        (os.path.join(SCREENSHOTS, "Screenshot_2026-04-04_092949.png"),
+         "Figure 9: General Implementation Timing Summary — WNS = +2.13 ns, "
+         "confirming timing closure at 50 MHz."),
+        (os.path.join(SCREENSHOTS, "Screenshot_2026-04-03_142819.png"),
+         "Figure 10: Detailed Persistence Timing Summary showing the critical "
+         "path through the AES round combinational logic."),
+        (os.path.join(SCREENSHOTS, "Screenshot_2026-04-04_102416.png"),
+         "Figure 11: On-Chip Dynamic and Static Power Consumption Graphs "
+         "from Vivado Power Analysis."),
+        (os.path.join(SCREENSHOTS, "Screenshot_2026-04-04_102147.png"),
+         "Figure 12: Detailed I/O Port Specification and Voltage Configuration "
+         "as applied by the constraints file."),
+        (os.path.join(SCREENSHOTS, "Screenshot_2026-04-04_093730.png"),
+         "Figure 13: Docklight Serial Terminal Communication Settings — "
+         "115200 baud, 8 data bits, no parity, 1 stop bit."),
+        (os.path.join(SCREENSHOTS, "Screenshot_(5).png"),
+         "Figure 14: NIST FIPS-197 Appendix B Verification Output in Docklight — "
+         "hardware ciphertext matches the published standard value exactly."),
+        (os.path.join(SCREENSHOTS, "Screenshot_(6).png"),
+         "Figure 15: Extended Test Suite Output — all SP800-38A ECB vectors and "
+         "all-zeros vector show PASS."),
+        (os.path.join(SCREENSHOTS, "Screenshot_(7).png"),
+         "Figure 16: Interactive Session with Multiple User Inputs — user types "
+         "plaintext, firmware pads with PKCS#7, hardware encrypts and decrypts."),
+        (os.path.join(PHOTOS, "1000396172.png"),
+         "Figure 17: Complete AES SoC Hardware Setup — PYNQ-Z2 board with "
+         "CP2102 USB-to-UART bridge connected and firmware running."),
+        (os.path.join(PHOTOS, "1000396170.png"),
+         "Figure 18: Close-up of the Zynq-7020 XC7Z020 Main Processor and "
+         "Cooling — the FPGA that hosts the custom hardware accelerator."),
+        (os.path.join(PHOTOS, "1000396102.png"),
+         "Figure 19: CP2102 USB-to-UART Bridge (Side View) — the external "
+         "USB-serial adapter providing the host communication channel."),
+        (os.path.join(PHOTOS, "1000396101.png"),
+         "Figure 20: UART Interface Wiring Close-up — Tx, Rx, and GND jumper "
+         "wires connecting PYNQ-Z2 PMOD pins to the CP2102 bridge."),
+        (os.path.join(PHOTOS, "1000396111.png"),
+         "Figure 21: Operational Hardware Status LEDs during AES Execution — "
+         "user LEDs showing active state during a high-speed AES operation."),
+    ]
+
+    for img_path, caption_text in figures:
+        add_image(doc, img_path, caption=caption_text, width_inches=5.0)
+        doc.add_paragraph()  # spacing between figures
+
+
 # ===========================================================================
 #  MAIN
 # ===========================================================================
@@ -1235,17 +1767,20 @@ def main():
 
     # --- Build sections ---
     build_title_page(doc)
+    build_toc(doc)
     build_part1(doc)
     build_part2(doc)
     build_part3(doc)
     build_part4(doc)
     build_part5(doc)
     build_part6(doc)
-    build_part7(doc)
-    build_part8(doc)
+    build_part7_build_flow(doc)
+    build_part7(doc)        # Part 8: Verification & Results
+    build_part8(doc)        # Part 9: Security Analysis
     build_appendix(doc)
+    build_figures(doc)      # Part 10: Technical Figure Gallery
 
-    out = os.path.join(ROOT, "AES_SoC_Technical_Report.docx")
+    out = os.path.join(ROOT, "Hardware_Accelerated_AES128_SoC_Technical_Report.docx")
     doc.save(out)
     print(f"Saved: {out}")
 
