@@ -992,7 +992,7 @@ def build_firmware(doc: Document):
         space_before=4, space_after=4)
 
     breaks = [
-        '~1000 CPU cycles of silence at 50 MHz (≈20 microseconds of inactivity)',
+        '~1000 CPU cycles of silence at 50 MHz (20 microseconds of inactivity)',
         'Explicit terminators: CR (\\r), LF (\\n), or asterisk (*)',
         'Buffer full (16 bytes captured)',
     ]
